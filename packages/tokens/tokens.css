@@ -1,0 +1,222 @@
+/*
+ * @arctic-ai-ry/tokens — Arctic AI Association Design Tokens
+ *
+ * Base brand tokens (--arcai-*) are aligned with the upstream brand system:
+ * https://github.com/arctic-ai-ry/arcai-ai-design-system/tree/main/tokens
+ *
+ * Optional Google Fonts link for web apps:
+ * <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Familjen+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+ *
+ * Platform app tokens (--arc-*) layer dark mode, semantic feedback states,
+ * and monospace typography on top of --arcai-* for interactive web apps.
+ */
+
+:root {
+  /* === Upstream Base Brand Tokens (--arcai-*) === */
+
+  /* Brand palette (there is no pure black) */
+  --arcai-navy: #013047;
+  --arcai-blue: #06547f;
+  --arcai-teal: #17b588;
+  --arcai-flare: #1efd6e;
+  --arcai-white: #fefefe;
+
+  /* Brand roles */
+  --arcai-ground: var(--arcai-white);
+  --arcai-text: var(--arcai-navy);
+  --arcai-text-accent: var(--arcai-blue);
+  --arcai-text-on-navy: var(--arcai-white);
+  --arcai-focus: var(--arcai-blue);
+  --arcai-rule: rgb(1 48 71 / 0.12);
+  --arcai-rule-strong: rgb(1 48 71 / 0.25);
+  --arcai-text-quiet: rgb(1 48 71 / 0.72);
+
+  /* Status meter off states */
+  --arcai-status-off: #dbe1e4;
+  --arcai-status-off-on-navy: #406475;
+
+  /* Signature gradients */
+  --arcai-gradient-line: linear-gradient(90deg, #06547f, #17b588, #1efd6e);
+  --arcai-gradient-cta: linear-gradient(90deg, #1efd6e 35%, #17b588 125%);
+  --arcai-gradient-navy: linear-gradient(115deg, #013047 55%, #06547f 135%);
+
+  /* Brand typography */
+  --arcai-font-display: 'Archivo', 'Arial Black', sans-serif;
+  --arcai-font-text: 'Familjen Grotesk', 'Segoe UI', Arial, sans-serif;
+
+  /* Brand spacing scale (arcai.fi) */
+  --arcai-s1: 0.5rem;
+  --arcai-s2: 0.75rem;
+  --arcai-s3: 1rem;
+  --arcai-s4: 1.5rem;
+  --arcai-s5: 2rem;
+  --arcai-s6: 3rem;
+  --arcai-s7: 4.5rem;
+  --arcai-sect: clamp(3.5rem, 8vw, 6.5rem);
+
+  /* Brand shape & motion */
+  --arcai-radius: 0px;
+  --arcai-flow-angle: -40deg;
+  --arcai-dur-press: 120ms;
+  --arcai-dur-hover: 200ms;
+  --arcai-dur-enter: 400ms;
+  --arcai-dur-title: 700ms;
+  --arcai-dur-line: 900ms;
+  --arcai-stagger: 80ms;
+  --arcai-ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+  --arcai-ease-glide: cubic-bezier(0.65, 0, 0.35, 1);
+  --arcai-ease-drift: linear;
+
+  /* === Platform App Semantic Tokens (--arc-*) — Shared === */
+  --arc-font-display: var(--arcai-font-display);
+  --arc-font-sans: var(--arcai-font-text);
+  --arc-font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, monospace;
+
+  --arc-text-xs: 0.75rem;
+  --arc-text-sm: 0.875rem;
+  --arc-text-base: 1rem;
+  --arc-text-lg: 1.125rem;
+  --arc-text-xl: 1.375rem;
+  --arc-text-2xl: clamp(1.75rem, 3.2vw, 2.5rem);
+
+  --arc-weight-normal: 400;
+  --arc-weight-medium: 500;
+  --arc-weight-semibold: 600;
+  --arc-weight-bold: 700;
+
+  --arc-leading-tight: 1.15;
+  --arc-leading-normal: 1.5;
+
+  --arc-space-1: 0.25rem;
+  --arc-space-2: var(--arcai-s1);
+  --arc-space-3: var(--arcai-s2);
+  --arc-space-4: var(--arcai-s3);
+  --arc-space-5: 1.25rem;
+  --arc-space-6: var(--arcai-s4);
+  --arc-space-8: var(--arcai-s5);
+  --arc-space-12: var(--arcai-s6);
+
+  /* Sharp corners per Arctic AI brand guideline (no rounded cards, no pills) */
+  --arc-radius-sm: var(--arcai-radius);
+  --arc-radius-md: var(--arcai-radius);
+  --arc-radius-lg: var(--arcai-radius);
+  --arc-radius-full: var(--arcai-radius);
+
+  --arc-shadow-sm: none;
+  --arc-shadow-md: 0 6px 18px rgb(1 48 71 / 0.14);
+}
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  --arc-color-bg: var(--arcai-ground);
+  --arc-color-surface: var(--arcai-white);
+  --arc-color-surface-muted: #f2f5f7;
+  --arc-color-border: var(--arcai-rule);
+  --arc-color-border-strong: var(--arcai-rule-strong);
+  --arc-color-text: var(--arcai-text);
+  --arc-color-text-muted: var(--arcai-text-quiet);
+  --arc-color-primary: var(--arcai-navy);
+  --arc-color-primary-hover: var(--arcai-blue);
+  --arc-color-primary-contrast: var(--arcai-text-on-navy);
+  --arc-color-accent: var(--arcai-teal);
+  --arc-color-flare: var(--arcai-flare);
+
+  --arc-color-info-bg: #eef5f9;
+  --arc-color-info-border: rgb(6 84 127 / 0.35);
+  --arc-color-info-text: var(--arcai-blue);
+
+  --arc-color-success-bg: #eaf8f3;
+  --arc-color-success-border: rgb(23 181 136 / 0.55);
+  --arc-color-success-text: #0b5d46;
+
+  --arc-color-warning-bg: #fef6e7;
+  --arc-color-warning-border: #d9a441;
+  --arc-color-warning-text: #6e4502;
+
+  --arc-color-danger-bg: #fceeee;
+  --arc-color-danger-border: #d4706a;
+  --arc-color-danger-text: #851d17;
+
+  --arc-color-focus-ring: var(--arcai-focus);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+
+    /* Derived from official deep-navy cover ground (#001c2b / #013047) — no pure black */
+    --arc-color-bg: #001c2b;
+    --arc-color-surface: var(--arcai-navy);
+    --arc-color-surface-muted: #043d59;
+    --arc-color-border: rgb(254 254 254 / 0.16);
+    --arc-color-border-strong: rgb(254 254 254 / 0.32);
+    --arc-color-text: var(--arcai-white);
+    --arc-color-text-muted: rgb(254 254 254 / 0.76);
+    --arc-color-primary: var(--arcai-flare);
+    --arc-color-primary-hover: var(--arcai-teal);
+    --arc-color-primary-contrast: var(--arcai-navy);
+    --arc-color-accent: var(--arcai-teal);
+    --arc-color-flare: var(--arcai-flare);
+
+    --arc-color-info-bg: #063b57;
+    --arc-color-info-border: rgb(126 196 235 / 0.45);
+    --arc-color-info-text: #bfe4f9;
+
+    --arc-color-success-bg: #053e38;
+    --arc-color-success-border: rgb(30 253 110 / 0.45);
+    --arc-color-success-text: #95f2cc;
+
+    --arc-color-warning-bg: #36280d;
+    --arc-color-warning-border: #b88a32;
+    --arc-color-warning-text: #f5d896;
+
+    --arc-color-danger-bg: #3a1919;
+    --arc-color-danger-border: #b85c56;
+    --arc-color-danger-text: #f6b3ae;
+
+    --arc-color-focus-ring: var(--arcai-flare);
+
+    --arc-shadow-sm: none;
+    --arc-shadow-md: 0 8px 24px rgb(0 18 28 / 0.55);
+  }
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --arc-color-bg: #001c2b;
+  --arc-color-surface: var(--arcai-navy);
+  --arc-color-surface-muted: #043d59;
+  --arc-color-border: rgb(254 254 254 / 0.16);
+  --arc-color-border-strong: rgb(254 254 254 / 0.32);
+  --arc-color-text: var(--arcai-white);
+  --arc-color-text-muted: rgb(254 254 254 / 0.76);
+  --arc-color-primary: var(--arcai-flare);
+  --arc-color-primary-hover: var(--arcai-teal);
+  --arc-color-primary-contrast: var(--arcai-navy);
+  --arc-color-accent: var(--arcai-teal);
+  --arc-color-flare: var(--arcai-flare);
+
+  --arc-color-info-bg: #063b57;
+  --arc-color-info-border: rgb(126 196 235 / 0.45);
+  --arc-color-info-text: #bfe4f9;
+
+  --arc-color-success-bg: #053e38;
+  --arc-color-success-border: rgb(30 253 110 / 0.45);
+  --arc-color-success-text: #95f2cc;
+
+  --arc-color-warning-bg: #36280d;
+  --arc-color-warning-border: #b88a32;
+  --arc-color-warning-text: #f5d896;
+
+  --arc-color-danger-bg: #3a1919;
+  --arc-color-danger-border: #b85c56;
+  --arc-color-danger-text: #f6b3ae;
+
+  --arc-color-focus-ring: var(--arcai-flare);
+
+  --arc-shadow-sm: none;
+  --arc-shadow-md: 0 8px 24px rgb(0 18 28 / 0.55);
+}

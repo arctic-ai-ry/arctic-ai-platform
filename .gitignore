@@ -1,0 +1,31 @@
+# Environment & Secrets (NEVER commit real values)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.secret
+secrets.json
+
+# Dependencies
+node_modules/
+.npm/
+
+# Build & Test Outputs
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Logs & OS / Editor Files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo

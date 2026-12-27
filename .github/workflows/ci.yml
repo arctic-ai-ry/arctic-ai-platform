@@ -1,0 +1,19 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  security:
+    uses: ./.github/workflows/reusable-security.yml
+
+  ci:
+    uses: ./.github/workflows/reusable-ci-node.yml
+    with:
+      node-version: '22'

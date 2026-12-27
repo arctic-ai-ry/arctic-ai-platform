@@ -1,0 +1,32 @@
+{
+  "name": "arctic-ai-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Arctic AI Association platform foundation: design tokens, UI primitives, starter template, governance docs, and reusable GitHub workflows.",
+  "license": "MIT",
+  "workspaces": [
+    "packages/*",
+    "templates/starter-app"
+  ],
+  "type": "module",
+  "scripts": {
+    "build": "npm run build --workspace=@arctic-ai-ry/tokens && npm run build --workspace=@arctic-ai-ry/ui && npm run build --workspace=starter-app",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "eslint .",
+    "format:check": "oxfmt --check",
+    "format": "oxfmt"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.21.0",
+    "@types/node": "^22.13.0",
+    "eslint": "^9.21.0",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "oxfmt": "^0.84.0",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.24.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
