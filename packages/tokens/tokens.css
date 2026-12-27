@@ -4,8 +4,9 @@
  * Base brand tokens (--arcai-*) are aligned with the upstream brand system:
  * https://github.com/arctic-ai-ry/arcai-ai-design-system/tree/main/tokens
  *
- * Optional Google Fonts link for web apps:
- * <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Familjen+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+ * Recommended self-hosted fonts (GDPR-safe, offline-ready):
+ *   import '@fontsource-variable/archivo/wdth.css';
+ *   import '@fontsource-variable/familjen-grotesk';
  *
  * Platform app tokens (--arc-*) layer dark mode, semantic feedback states,
  * and monospace typography on top of --arcai-* for interactive web apps.
