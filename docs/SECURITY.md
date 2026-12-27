@@ -10,6 +10,7 @@ Because developers use personal or third-party AI tools (BYOK / BYOS — Antigra
 - **Synthetic / anonymized data only** in all repositories, test fixtures, notebooks, screenshots, and local dev environments.
 - **Never commit or paste into external/free AI tools:** member lists, emails, phone numbers, personal data (PII), or partner-confidential documents.
 - **Shared/production API accounts** (when provisioned for `published` projects) **must have "train on data" disabled** and a documented DPA / privacy review before handling any real user data.
+- **Self-hosted assets:** Prefer self-hosted fonts (`@fontsource-variable/*`) and assets over third-party CDNs (such as Google Fonts) to avoid unnecessary visitor IP leakage under EU GDPR.
 
 ## 2. Secrets & Credentials
 

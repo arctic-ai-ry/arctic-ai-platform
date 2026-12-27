@@ -40,5 +40,5 @@ Read [docs/SECURITY.md](docs/SECURITY.md) before modifying auth, data handling, 
 
 - **Language:** TypeScript with `strict: true` (no unnecessary `any`).
 - **Documentation:** Add concise JSDoc comments to exported components, functions, and config types so both humans and AI agents can use them accurately.
-- **Formatting & Linting:** Keep code compatible with the repo's ESLint and Oxc (`oxfmt`) configs.
+- **Formatting & Linting:** Keep code compatible with the repo's Oxc (`oxlint` and `oxfmt`) configs.
 - **Verification before finishing:** Run `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build` after code changes.
