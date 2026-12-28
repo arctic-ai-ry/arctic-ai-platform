@@ -26,9 +26,11 @@ jobs:
         env:
           GITLEAKS_VERSION: ${{ inputs.gitleaks-version }}
         run: |
+          mkdir -p "${RUNNER_TEMP}/gitleaks"
           curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
-            | tar -xz -C /usr/local/bin gitleaks
-          gitleaks version
+            | tar -xz -C "${RUNNER_TEMP}/gitleaks" gitleaks
+          echo "${RUNNER_TEMP}/gitleaks" >> "${GITHUB_PATH}"
+          "${RUNNER_TEMP}/gitleaks/gitleaks" version
 
       - name: Scan git history for secrets
         run: gitleaks detect --source . --redact --no-banner

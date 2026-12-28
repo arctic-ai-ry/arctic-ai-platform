@@ -55,8 +55,8 @@ export function resolveLlmConfig(
   overrides: Partial<LlmConfig> = {},
   env: Record<string, string | undefined> = typeof process !== 'undefined' ? process.env : {},
 ): LlmConfig {
-  const baseUrl = overrides.baseUrl ?? env.LLM_BASE_URL ?? DEFAULT_LLM_BASE_URL;
-  const model = overrides.model ?? env.LLM_MODEL ?? DEFAULT_LLM_MODEL;
+  const baseUrl = overrides.baseUrl || env.LLM_BASE_URL || DEFAULT_LLM_BASE_URL;
+  const model = overrides.model || env.LLM_MODEL || DEFAULT_LLM_MODEL;
   const apiKey = overrides.apiKey ?? (env.LLM_API_KEY || undefined);
   const envMode = env.LLM_MODE?.toLowerCase();
 

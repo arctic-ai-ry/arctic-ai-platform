@@ -32,6 +32,13 @@ describe('resolveLlmConfig', () => {
     expect(config.model).toBe('test-model');
   });
 
+  it('falls back to defaults when LLM_BASE_URL or LLM_MODEL are empty strings', () => {
+    const config = resolveLlmConfig({}, { LLM_BASE_URL: '', LLM_MODEL: '', LLM_API_KEY: '' });
+    expect(config.baseUrl).toBe(DEFAULT_LLM_BASE_URL);
+    expect(config.model).toBe(DEFAULT_LLM_MODEL);
+    expect(config.mode).toBe('mock');
+  });
+
   it('honors LLM_MODE=mock even when an API key is present', () => {
     const config = resolveLlmConfig(
       {},
@@ -64,6 +71,12 @@ describe('generateText', () => {
     await expect(generateText('Ping', { mode: 'live', apiKey: '' })).rejects.toThrow(
       /LLM_API_KEY/i,
     );
+  });
+
+  it('blocks live mode in browser environments when no server client is injected', async () => {
+    await expect(
+      generateText('Ping', { mode: 'live', apiKey: 'sk-synthetic-test' }),
+    ).rejects.toThrow(/blocked in browser code/i);
   });
 
   it('calls the OpenAI-compatible client contract in live mode when injected', async () => {
