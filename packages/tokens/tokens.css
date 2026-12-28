@@ -40,9 +40,9 @@
   --arcai-gradient-cta: linear-gradient(90deg, #1efd6e 35%, #17b588 125%);
   --arcai-gradient-navy: linear-gradient(115deg, #013047 55%, #06547f 135%);
 
-  /* Brand typography */
-  --arcai-font-display: 'Archivo', 'Arial Black', sans-serif;
-  --arcai-font-text: 'Familjen Grotesk', 'Segoe UI', Arial, sans-serif;
+  /* Brand typography (supports self-hosted @fontsource-variable/* and system fallbacks) */
+  --arcai-font-display: 'Archivo Variable', 'Archivo', 'Arial Black', sans-serif;
+  --arcai-font-text: 'Familjen Grotesk Variable', 'Familjen Grotesk', 'Segoe UI', Arial, sans-serif;
 
   /* Brand spacing scale (arcai.fi) */
   --arcai-s1: 0.5rem;
