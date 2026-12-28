@@ -4,7 +4,7 @@
 ![LLM Mode](https://img.shields.io/badge/LLM-BYOK%20%2F%20Mock-0ea5a4)
 ![License](https://img.shields.io/badge/license-MIT-4b627a)
 
-Reference starter template for **Arctic AI Association (`Arctic AI ry`)** projects — built with TypeScript, Vite, React, Vitest, `@arctic-ai-ry/tokens`, `@arctic-ai-ry/ui`, and a thin OpenAI-compatible LLM wrapper.
+Reference starter template for **Arctic AI Association (`Arctic AI ry`)** projects — built with TypeScript, Vite, React, Tailwind CSS v4, Vitest, Oxc (`oxlint` + `oxfmt`), self-hosted `@fontsource-variable/*` fonts, `@arctic-ai-ry/tokens`, `@arctic-ai-ry/ui`, and a thin OpenAI-compatible LLM wrapper.
 
 ## Software Factory Workflow
 
@@ -44,6 +44,8 @@ Copy `.env.example` to `.env` when testing `src/lib/llm.ts` from Node/server cod
 
 ```bash
 npm run typecheck
+npm run lint
+npm run format:check
 npm test
 npm run build
 ```
