@@ -1,0 +1,88 @@
+/*
+ * @arctic-ai-ry/tokens — Tailwind CSS v4 theme.
+ *
+ * Aligned with the upstream theme:
+ * https://github.com/arctic-ai-ry/arcai-ai-design-system/blob/main/tokens/tailwind-theme.css
+ *
+ * Usage:
+ *   @import 'tailwindcss';
+ *   @import '@arctic-ai-ry/tokens/tokens.css';
+ *   @import '@arctic-ai-ry/tokens/tailwind-theme.css';
+ */
+
+@theme {
+  /* Upstream Arctic AI brand palette (static tokens) */
+  --color-navy: #013047;
+  --color-blue: #06547f;
+  --color-teal: #17b588;
+  --color-flare: #1efd6e;
+  --color-white: #fefefe;
+
+  --font-display: 'Archivo', 'Arial Black', sans-serif;
+  --font-sans: 'Familjen Grotesk', 'Segoe UI', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, monospace;
+
+  /* Sharp corners per Arctic AI brand guideline (no rounded cards, no pills) */
+  --radius-*: initial;
+  --radius-none: 0px;
+
+  --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-glide: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/*
+ * Semantic app tokens mapped inline to CSS custom properties so light/dark
+ * switching (prefers-color-scheme and [data-theme="dark"]) updates all
+ * Tailwind utilities dynamically at runtime.
+ */
+@theme inline {
+  --color-bg: var(--arc-color-bg);
+  --color-surface: var(--arc-color-surface);
+  --color-surface-muted: var(--arc-color-surface-muted);
+  --color-border: var(--arc-color-border);
+  --color-border-strong: var(--arc-color-border-strong);
+  --color-text: var(--arc-color-text);
+  --color-text-muted: var(--arc-color-text-muted);
+  --color-primary: var(--arc-color-primary);
+  --color-primary-hover: var(--arc-color-primary-hover);
+  --color-primary-contrast: var(--arc-color-primary-contrast);
+  --color-accent: var(--arc-color-accent);
+  --color-focus-ring: var(--arc-color-focus-ring);
+
+  --color-info-bg: var(--arc-color-info-bg);
+  --color-info-border: var(--arc-color-info-border);
+  --color-info-text: var(--arc-color-info-text);
+
+  --color-success-bg: var(--arc-color-success-bg);
+  --color-success-border: var(--arc-color-success-border);
+  --color-success-text: var(--arc-color-success-text);
+
+  --color-warning-bg: var(--arc-color-warning-bg);
+  --color-warning-border: var(--arc-color-warning-border);
+  --color-warning-text: var(--arc-color-warning-text);
+
+  --color-danger-bg: var(--arc-color-danger-bg);
+  --color-danger-border: var(--arc-color-danger-border);
+  --color-danger-text: var(--arc-color-danger-text);
+}
+
+/* The largest titles. Example: <h1 class="arcai-title text-[clamp(2.5rem,8vw,5.5rem)]">Arctic AI</h1> */
+@utility arcai-title {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-stretch: 125%;
+  text-transform: uppercase;
+  line-height: 0.9;
+  letter-spacing: -0.012em;
+}
+
+/* The signature gradient line. Example: <div class="arcai-gradient-line" aria-hidden="true"></div> */
+@utility arcai-gradient-line {
+  height: 4px;
+  background: linear-gradient(
+    to right in oklab,
+    var(--color-blue),
+    var(--color-teal),
+    var(--color-flare)
+  );
+}

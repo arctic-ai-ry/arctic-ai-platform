@@ -1,1 +1,64 @@
-# arctic-ai-platform
+# Arctic AI Platform (`arctic-ai-platform`)
+
+Foundation monorepo for **Arctic AI Association (`Arctic AI ry`)** — a lightweight, GitHub-native **Software Factory** enabling volunteer teams to design, prototype, and ship AI projects safely under BYOK/BYOS constraints with zero always-on cloud infrastructure.
+
+## Software Factory Workflow
+
+```mermaid
+flowchart LR
+  Idea["Idea"] --> Spec["SPEC Ready<br/>(SPEC.md)"]
+  Spec --> Proto["Design / Proto<br/>(tokens + ui)"]
+  Proto --> Impl["AI Implementation<br/>(AGENTS.md + BYOK)"]
+  Impl --> Review["Review & CI<br/>(Zero-Cost Checks)"]
+  Review --> Pub["Published<br/>(Named Owner + Cap)"]
+```
+
+## Repository Structure
+
+| Path                                                       | Purpose                                                                                                                                                               |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`AGENTS.md`](./AGENTS.md)                                 | Single source of truth for all AI coding agents (`CLAUDE.md` and `.github/copilot-instructions.md` point here).                                                       |
+| [`docs/SECURITY.md`](./docs/SECURITY.md)                   | 1-page Secure by Default, GDPR/BYOS, Agent Security, and FinOps policy.                                                                                               |
+| [`docs/SPEC_TEMPLATE.md`](./docs/SPEC_TEMPLATE.md)         | Concise 1-page spec template for new projects and pilots.                                                                                                             |
+| [`docs/PROJECT_TIERS.md`](./docs/PROJECT_TIERS.md)         | `sandbox` vs. `published` governance tiers, `project.yaml` schema, and archiving policy.                                                                              |
+| [`docs/NONPROFIT_CREDITS.md`](./docs/NONPROFIT_CREDITS.md) | Tracker for GitHub, Microsoft, Google, and Finnish/OSS nonprofit programs.                                                                                            |
+| [`packages/tokens`](./packages/tokens)                     | `@arctic-ai-ry/tokens` — CSS/JSON tokens built on [`arcai-ai-design-system`](https://github.com/arctic-ai-ry/arcai-ai-design-system/tree/main/tokens) (light & dark). |
+| [`packages/ui`](./packages/ui)                             | `@arctic-ai-ry/ui` — minimal, accessible React primitives built on `@arctic-ai-ry/tokens`.                                                                            |
+| [`templates/starter-app`](./templates/starter-app)         | Reference starter app (TS + Vite + React + Vitest) with an OpenAI-compatible LLM wrapper and mock mode.                                                               |
+| [`.github/workflows`](./.github/workflows)                 | Monorepo CI and reusable `workflow_call` pipelines for downstream project repos.                                                                                      |
+
+## Quickstart (Local Development)
+
+Requires **Node.js >= 20** and **npm**.
+
+```bash
+npm install
+npm run build
+npm run typecheck
+npm run lint
+npm test
+```
+
+To run the starter app locally:
+
+```bash
+npm run dev --workspace=starter-app
+```
+
+By default, the starter app runs in **mock LLM mode** with no API key required. Copy `templates/starter-app/.env.example` to `templates/starter-app/.env` only when testing against a live OpenAI-compatible endpoint with your own BYOK key.
+
+## Using Reusable Workflows in Project Repos
+
+Downstream repositories in `arctic-ai-ry` can call the central CI and security checks without duplicating logic:
+
+```yaml
+jobs:
+  security:
+    uses: arctic-ai-ry/arctic-ai-platform/.github/workflows/reusable-security.yml@main
+  ci:
+    uses: arctic-ai-ry/arctic-ai-platform/.github/workflows/reusable-ci-node.yml@main
+```
+
+## License
+
+[MIT](./LICENSE) — © 2026 Arctic AI ry.

@@ -1,0 +1,10 @@
+name: starter-app
+owner: '@arctic-ai-ry'
+backup_owner: '' # Required when tier is "published"
+tier: sandbox # sandbox | published
+status: active # active | paused | archived
+review_date: '2027-06-27'
+spec: SPEC.md
+tags:
+  - template
+  - starter
