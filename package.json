@@ -17,7 +17,9 @@
     "test:coverage": "npm run test:coverage --workspaces --if-present",
     "lint": "oxlint",
     "format:check": "oxfmt --check",
-    "format": "oxfmt"
+    "format": "oxfmt",
+    "storybook": "npm run storybook --workspace=@arctic-ai-ry/ui",
+    "build-storybook": "npm run build-storybook --workspace=@arctic-ai-ry/ui"
   },
   "devDependencies": {
     "@types/node": "^22.13.0",

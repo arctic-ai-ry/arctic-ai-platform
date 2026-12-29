@@ -25,3 +25,17 @@ import { Badge, Button, Card, StatusBanner } from '@arctic-ai-ry/ui';
 - `Card` — Sharp-cornered surface container with optional title, subtitle, and header aside.
 - `Badge` — Compact status label (`neutral`, `info`, `success`, `warning`, `danger`).
 - `StatusBanner` — Accessible notice banner (`role="status"` / `role="alert"`).
+
+## Visual Testing & Storybook
+
+Run interactive Storybook (includes a light/dark theme toggle and `@storybook/addon-a11y` checks):
+
+```bash
+npm run storybook
+```
+
+Build the static Storybook site:
+
+```bash
+npm run build-storybook
+```

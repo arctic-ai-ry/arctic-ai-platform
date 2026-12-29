@@ -22,7 +22,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/tests/**', 'src/index.ts'],
+      exclude: ['src/tests/**', 'src/stories/**', 'src/index.ts'],
     },
   },
 });

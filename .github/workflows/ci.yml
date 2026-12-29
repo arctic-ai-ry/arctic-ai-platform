@@ -18,6 +18,26 @@ jobs:
     with:
       node-version: '22'
 
+  storybook:
+    name: Storybook build (@arctic-ai-ry/ui)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies and build Storybook
+        run: |
+          npm ci
+          npm run build --workspace=@arctic-ai-ry/tokens
+          npm run build-storybook
+
   template-smoke-test:
     name: Standalone starter-app smoke test
     runs-on: ubuntu-latest
