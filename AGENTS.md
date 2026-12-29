@@ -42,4 +42,4 @@ Read [docs/SECURITY.md](docs/SECURITY.md) before modifying auth, data handling, 
 - **Documentation:** Add concise JSDoc comments to exported components, functions, and config types so both humans and AI agents can use them accurately.
 - **Formatting & Linting:** Keep code compatible with the repo's Oxc (`oxlint` and `oxfmt`) configs.
 - **Tests-First Workflow:** For new features, API contracts, validation, and security guards, write failing Vitest tests from `SPEC.md` before implementing code (Red → Green). Visual/CSS layout exploration during `Design/Proto` is exempt. **Never weaken, `.skip`, or delete failing spec tests to make CI pass** — fix the implementation or get human approval to update `SPEC.md` first.
-- **Verification before finishing:** Run `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build` after code changes.
+- **Verification before finishing:** Run `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm test`, and `npm run build` after code changes.

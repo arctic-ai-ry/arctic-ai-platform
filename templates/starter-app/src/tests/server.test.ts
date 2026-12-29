@@ -44,6 +44,15 @@ describe('handleGenerateRequest', () => {
     expect(emptyPrompt.status).toBe(400);
   });
 
+  it('returns 413 when payload exceeds the size limit', async () => {
+    const oversized = await handleGenerateRequest({
+      method: 'POST',
+      path: '/api/generate',
+      body: JSON.stringify({ prompt: 'a'.repeat(33_000) }),
+    });
+    expect(oversized.status).toBe(413);
+  });
+
   it('proxies live requests through the injected server client', async () => {
     const mockClient: ChatCompletionClient = {
       chat: {
