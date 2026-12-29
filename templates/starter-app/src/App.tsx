@@ -37,9 +37,13 @@ export function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ prompt }),
       });
-      const data = (await res.json()) as LlmResult & { error?: string };
-      if (!res.ok) {
-        throw new Error(data.error || `API request failed (${res.status}).`);
+      const isJson = res.headers.get('content-type')?.includes('application/json') ?? false;
+      const data = isJson ? ((await res.json()) as LlmResult & { error?: string }) : null;
+      if (!res.ok || !data) {
+        throw new Error(
+          data?.error ||
+            'Could not reach /api/generate. Start the local API with `npm run dev:api`.',
+        );
       }
       setResult(data);
     } catch (err) {

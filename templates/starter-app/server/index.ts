@@ -8,18 +8,26 @@ function readBody(req: IncomingMessage): Promise<string> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
     let total = 0;
+    let overflow = false;
 
     req.on('data', (chunk: Buffer) => {
+      if (overflow) return;
       total += chunk.length;
       if (total > MAX_BODY_BYTES + 1) {
-        req.destroy();
-        reject(new Error('PAYLOAD_TOO_LARGE'));
+        overflow = true;
+        chunks.length = 0;
         return;
       }
       chunks.push(chunk);
     });
 
-    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+    req.on('end', () => {
+      if (overflow) {
+        reject(new Error('PAYLOAD_TOO_LARGE'));
+        return;
+      }
+      resolve(Buffer.concat(chunks).toString('utf8'));
+    });
     req.on('error', reject);
   });
 }

@@ -43,7 +43,7 @@ npm install
 
 ## Quickstart (Local Development in This Monorepo)
 
-Requires **Node.js >= 20** and **npm**.
+Requires **Node.js >= 22.18** and **npm**.
 
 ```bash
 npm install
