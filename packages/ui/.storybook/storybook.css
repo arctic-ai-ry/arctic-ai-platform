@@ -1,0 +1,11 @@
+@import 'tailwindcss';
+@import '@arctic-ai-ry/tokens/tokens.css';
+@import '@arctic-ai-ry/tokens/tailwind-theme.css';
+
+@source '../src';
+
+@layer base {
+  body {
+    @apply m-0 bg-bg font-sans text-text leading-normal;
+  }
+}

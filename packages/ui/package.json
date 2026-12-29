@@ -27,15 +27,24 @@
   },
   "scripts": {
     "build": "vite build && tsc -p tsconfig.build.json && node -e \"import('node:fs').then((fs) => fs.copyFileSync('src/ui.css', 'dist/styles.css'))\"",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "storybook": "storybook dev -p 6006 --no-open",
+    "build-storybook": "storybook build"
   },
   "devDependencies": {
     "@arctic-ai-ry/tokens": "0.1.0",
+    "@fontsource-variable/archivo": "^6.0.1",
+    "@fontsource-variable/familjen-grotesk": "^6.0.1",
+    "@storybook/addon-a11y": "^11.1.2",
+    "@storybook/react-vite": "^11.1.2",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.0.10",
     "@types/react-dom": "^19.0.4",
     "@vitejs/plugin-react": "^4.3.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "storybook": "^11.1.2",
+    "tailwindcss": "^4.3.5",
     "vite": "^6.2.0"
   },
   "peerDependencies": {
