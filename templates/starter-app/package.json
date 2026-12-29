@@ -6,6 +6,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
+    "start": "vite",
     "dev": "vite",
     "dev:api": "node --env-file-if-exists=.env server/index.ts",
     "build": "vite build",

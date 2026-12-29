@@ -22,6 +22,7 @@ flowchart LR
 | [`docs/SPEC_TEMPLATE.md`](./docs/SPEC_TEMPLATE.md)         | Concise 1-page spec template for new projects and pilots.                                                                                                             |
 | [`docs/PROJECT_TIERS.md`](./docs/PROJECT_TIERS.md)         | `sandbox` vs. `published` governance tiers, `project.yaml` schema, and archiving policy.                                                                              |
 | [`docs/NONPROFIT_CREDITS.md`](./docs/NONPROFIT_CREDITS.md) | Tracker for GitHub, Microsoft, Google, and Finnish/OSS nonprofit programs.                                                                                            |
+| [`docs/GIT_WORKFLOW.md`](./docs/GIT_WORKFLOW.md)           | 1-page Git & Pull Request cheat sheet for volunteers.                                                                                                                 |
 | [`packages/tokens`](./packages/tokens)                     | `@arctic-ai-ry/tokens` — CSS/JSON tokens built on [`arcai-ai-design-system`](https://github.com/arctic-ai-ry/arcai-ai-design-system/tree/main/tokens) (light & dark). |
 | [`packages/ui`](./packages/ui)                             | `@arctic-ai-ry/ui` — minimal, accessible React primitives built on `@arctic-ai-ry/tokens`.                                                                            |
 | [`templates/starter-app`](./templates/starter-app)         | Reference starter app (TS + Vite + React + Vitest) with an OpenAI-compatible LLM wrapper and mock mode.                                                               |
@@ -55,7 +56,7 @@ npm test
 To run the starter app locally:
 
 ```bash
-npm run dev --workspace=starter-app
+npm start
 ```
 
 By default, the starter app runs in **mock LLM mode** with no API key required. Copy `templates/starter-app/.env.example` to `templates/starter-app/.env` only when testing against a live OpenAI-compatible endpoint with your own BYOK key.

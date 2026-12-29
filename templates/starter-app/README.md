@@ -20,10 +20,10 @@ flowchart LR
 
 ```bash
 npm install
-npm run dev
+npm start
 ```
 
-No API key is required to run locally or pass tests — mock mode is enabled by default.
+(`npm run dev` also starts the Vite dev server.) No API key is required to run locally or pass tests — mock mode is enabled by default. See [Git & PR Workflow Guide](https://github.com/arctic-ai-ry/arctic-ai-platform/blob/main/docs/GIT_WORKFLOW.md) for branching and PR steps.
 
 ## Live LLM Calls (Server-Side BYOK)
 
