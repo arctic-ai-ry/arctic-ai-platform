@@ -1,0 +1,72 @@
+# How to Use the Arctic AI Platform
+
+A practical 1-page guide explaining how `arctic-ai-platform` and individual project repos work together.
+
+## 1. Hybrid Repository Model
+
+| Repository                                                   | What Lives There                                                                                                                                                                                                                                       | Maintained By              |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------- |
+| **`arctic-ai-ry/arctic-ai-platform`**                        | Shared standards (`AGENTS.md`, `SECURITY.md`, `SPEC_TEMPLATE.md`), design tokens (`@arctic-ai-ry/tokens`), UI primitives (`@arctic-ai-ry/ui`), Storybook, reusable GitHub Actions (`workflow_call`), `.agents/skills/`, and the `starter-app` template | Platform team              |
+| **`arctic-ai-ry/<app-name>`** _(one repo per project/pilot)_ | App code, project-specific `SPEC.md`, `project.yaml`, tests, and a thin `.github/workflows/ci.yml` that calls central reusable workflows                                                                                                               | Project volunteer owner(s) |
+
+**Why separate app repos?**
+
+- **Isolated access control:** A partner or internal pilot can stay private while the platform stays public.
+- **Clean lifecycle & archiving:** Finished or stalled pilots can be archived cleanly every 6 months (see [PROJECT_TIERS.md](./PROJECT_TIERS.md)).
+- **Shared upgrades without copy-paste drift:** App repos consume `@arctic-ai-ry/*` via npm and call central CI via `workflow_call`.
+
+## 2. How Platform & App Repos Connect
+
+```mermaid
+flowchart LR
+  Platform["arctic-ai-platform"]
+  Tokens["@arctic-ai-ry/tokens<br/>(npmjs.org)"]
+  UI["@arctic-ai-ry/ui<br/>(npmjs.org)"]
+  CI["reusable-*.yml<br/>(workflow_call)"]
+  App["arctic-ai-ry/my-pilot<br/>(own repo)"]
+
+  Platform --> Tokens
+  Platform --> UI
+  Platform --> CI
+  Platform -. "npx degit starter-app" .-> App
+  Tokens -. "npm install" .-> App
+  UI -. "npm install" .-> App
+  CI -. "uses: @main" .-> App
+```
+
+## 3. Starting a New App Repo (End-to-End)
+
+> **Shortcut:** Ask your AI coding agent to use the [`new-app`](../.agents/skills/new-app/SKILL.md) skill to walk through steps 2–4 interactively (with confirmation before creating the GitHub repo).
+
+1. **Log the idea:** Open a [Project Idea issue](https://github.com/arctic-ai-ry/arctic-ai-platform/issues/new?template=project-idea.yml) in `arctic-ai-platform`.
+2. **Scaffold into a new folder:**
+   ```bash
+   npx degit arctic-ai-ry/arctic-ai-platform/templates/starter-app my-pilot
+   cd my-pilot
+   npm install
+   npm start
+   ```
+3. **Create the GitHub repo** under `arctic-ai-ry/my-pilot` and push (commit `package-lock.json` so CI uses deterministic `npm ci`):
+   ```bash
+   git init -b main
+   git add -A
+   git commit -m "feat: initialize project from starter-app"
+   git remote add origin https://github.com/arctic-ai-ry/my-pilot.git
+   git push -u origin main
+   ```
+4. **Complete setup:** Fill in `SPEC.md` and `project.yaml`, and enable a `main` ruleset requiring `security / Secret scan (gitleaks)` and `ci / Node checks` to pass (until org-level rulesets are active).
+5. **Build & ship:** Follow the app's `README.md` and [GIT_WORKFLOW.md](./GIT_WORKFLOW.md) (`SPEC.md` → UI prototype → Tests First → AI build → `preview` → PR → merge).
+
+## 4. Keeping App Repos Up to Date
+
+- **Design tokens & UI updates:** Dependabot (pre-configured in the starter template) opens weekly PRs for new `@arctic-ai-ry/tokens` and `@arctic-ai-ry/ui` releases.
+- **CI & security check updates:** App repos reference `@main` of `reusable-security.yml` and `reusable-ci-node.yml`, so improvements apply automatically.
+- **Agent rules & skills:** Copy updates to `AGENTS.md` or `.agents/skills/` only when a project needs them.
+
+## 5. One-Time Platform Prerequisite (Before First External App)
+
+For `npx degit ... && npm install` to work outside this monorepo without local tarballs, publish `@arctic-ai-ry/tokens` and `@arctic-ai-ry/ui` to **npmjs.org** once:
+
+1. Create the `@arctic-ai-ry` organization on **npmjs.org**.
+2. Configure **Trusted Publishing** (or an `NPM_TOKEN` repository secret) for `.github/workflows/release-packages.yml`.
+3. Push tag **`v0.1.0`** to `arctic-ai-ry/arctic-ai-platform` to trigger publication with provenance.
