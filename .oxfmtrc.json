@@ -4,5 +4,12 @@
   "singleQuote": true,
   "trailingComma": "all",
   "printWidth": 100,
-  "ignorePatterns": ["dist", "build", "coverage", "node_modules", "package-lock.json"]
+  "ignorePatterns": [
+    "dist",
+    "build",
+    "coverage",
+    "storybook-static",
+    "node_modules",
+    "package-lock.json"
+  ]
 }
