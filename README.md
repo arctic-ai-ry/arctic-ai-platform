@@ -73,7 +73,7 @@ To run the starter app locally:
 npm start
 ```
 
-To inspect `@arctic-ai-ry/ui` components visually in Storybook (light/dark toggle + a11y checks):
+To inspect `@arctic-ai-ry/ui` components visually in Storybook (light/dark toggle + a11y checks) — or browse the [live Storybook on GitHub Pages](https://arctic-ai-ry.github.io/arctic-ai-platform/):
 
 ```bash
 npm run storybook
