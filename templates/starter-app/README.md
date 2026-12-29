@@ -46,6 +46,15 @@ When scaffolding a new project from this template:
 - [ ] Update `.github/CODEOWNERS` before promoting from `sandbox` to `published`.
 - [ ] On GitHub, enable a `main` branch ruleset requiring `security / Secret scan (gitleaks)` and `ci / Node checks` to pass (until org-level rulesets are active).
 
+## How to Build a Feature (Short Guide)
+
+1. **Describe it in `SPEC.md`:** Write the goal, non-goals, synthetic data boundary, API contract, and test cases before coding.
+2. **Prototype the UI:** Assemble screens with `@arctic-ai-ry/ui` primitives and Tailwind tokens (`npm start` to preview live).
+3. **Write failing tests first (Red):** Add Vitest tests from `SPEC.md` in `src/tests/` using synthetic data and mock mode; run `npm test` to confirm they fail for the expected reason.
+4. **Implement with your AI tool (Green):** Point Antigravity, Claude Code, Copilot, Codex, or Cursor at `SPEC.md` and `AGENTS.md` to implement the minimal code that makes the tests pass (without weakening or skipping tests).
+5. **Verify & preview:** Run the checks below, then check the production bundle (`npm run build && npm run preview`).
+6. **Open a PR:** Branch off `main`, push, fill out the PR checklist (including brief RED → GREEN evidence), and merge once `security` and `ci` pass.
+
 ## Verification
 
 ```bash
@@ -53,6 +62,7 @@ npm run typecheck
 npm run lint
 npm run format:check
 npm test
+npm run test:coverage # optional v8 coverage report
 npm run build
 ```
 
