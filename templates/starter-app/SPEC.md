@@ -35,10 +35,14 @@ Provide a minimal, working reference app demonstrating Arctic AI Association's d
 - **Shared primitives reused:** `@arctic-ai-ry/tokens`, `@arctic-ai-ry/ui` (`Card`, `Button`, `Badge`, `StatusBanner`).
 - **Accessibility notes:** Labeled prompt input, focus-visible controls, light/dark support.
 
-## 6. Acceptance Criteria
+## 6. Acceptance Criteria & Test Cases (Write First)
 
+- **Contract / Logic (`src/tests/llm.test.ts`):** Mock mode defaults, env-var resolution, OpenAI-compatible client contract.
+- **Validation / Security (`src/tests/llm.test.ts`, `src/tests/server.test.ts`):** Empty prompts, required `LLM_MODEL`/`LLM_BASE_URL` in live mode, browser live-mode guard, `POST /api/generate` method/JSON/size validation.
+- **Core UI Flow (`src/tests/app.test.tsx`):** Mock prompt execution, empty prompt alert, `/api/generate` success badge update, and non-JSON proxy error banner.
+
+- [x] Failing spec tests written first, then implementation made them pass (no weakened/skipped tests)
 - [x] Works end-to-end in mock mode with zero API keys set
-- [x] Unit & component smoke tests pass in CI
 - [x] Uses only synthetic data
-- [x] Passes `typecheck`, `lint`, `test`, `build`, and secret scanning
+- [x] Passes `typecheck`, `lint`, `format:check`, `test`, `build`, and secret scanning
 - [x] Documents setup and `.env.example` variables
