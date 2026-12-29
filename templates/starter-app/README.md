@@ -11,9 +11,10 @@ Reference starter template for **Arctic AI Association (`Arctic AI ry`)** projec
 ```mermaid
 flowchart LR
   Spec["1. SPEC.md"] --> Proto["2. UI Prototype<br/>(tokens + ui)"]
-  Proto --> Impl["3. AI Build<br/>(AGENTS.md + BYOK)"]
-  Impl --> CI["4. CI & Review<br/>(Mock Mode, $0)"]
-  CI --> Ship["5. Published"]
+  Proto --> Tests["3. Tests First<br/>(Red)"]
+  Tests --> Impl["4. AI Build<br/>(Green, BYOK)"]
+  Impl --> CI["5. CI & Review<br/>(Mock Mode, $0)"]
+  CI --> Ship["6. Published"]
 ```
 
 ## Quickstart

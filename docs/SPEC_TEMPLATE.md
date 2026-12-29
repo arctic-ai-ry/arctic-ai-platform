@@ -37,12 +37,18 @@ Describe inputs, outputs, and failure modes so tests and mock mode stay determin
 - **Shared primitives reused:** _(`@arctic-ai-ry/tokens`, `@arctic-ai-ry/ui` — e.g., `Card`, `Button`, `Badge`, `StatusBanner`)_
 - **Accessibility notes:** _(Keyboard navigation, labels, dark/light contrast)_
 
-## 6. Acceptance Criteria
+## 6. Acceptance Criteria & Test Cases (Write First)
+
+Write failing Vitest tests for these buckets before implementing logic:
+
+- **Contract / Logic:** _(Happy-path input → output schema assertions in mock mode)_
+- **Validation / Security:** _(Empty/malformed inputs, payload limits, no browser API keys)_
+- **Core UI Flow:** _(User-visible states: loading, result, error banner)_
 
 Checklist verified before moving to `Review` / `Published`:
 
+- [ ] Failing spec tests written first, then implementation made them pass (no weakened/skipped tests)
 - [ ] Works end-to-end in **mock mode** with zero API keys set
-- [ ] Unit / smoke tests cover happy path and error handling
 - [ ] Uses only synthetic/anonymized data
-- [ ] Passes `typecheck`, `lint`, `test`, `build`, and secret scanning
+- [ ] Passes `typecheck`, `lint`, `format:check`, `test`, `build`, and secret scanning
 - [ ] `README.md` documents local setup and `.env.example` variables

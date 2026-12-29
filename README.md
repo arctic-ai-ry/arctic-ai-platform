@@ -8,7 +8,8 @@ Foundation monorepo for **Arctic AI Association (`Arctic AI ry`)** — a lightwe
 flowchart LR
   Idea["Idea"] --> Spec["SPEC Ready<br/>(SPEC.md)"]
   Spec --> Proto["Design / Proto<br/>(tokens + ui)"]
-  Proto --> Impl["AI Implementation<br/>(AGENTS.md + BYOK)"]
+  Proto --> Tests["Tests First<br/>(Failing Spec Tests)"]
+  Tests --> Impl["AI Implementation<br/>(Make Tests Green)"]
   Impl --> Review["Review & CI<br/>(Zero-Cost Checks)"]
   Review --> Pub["Published<br/>(Named Owner + Cap)"]
 ```
@@ -26,7 +27,7 @@ flowchart LR
 | [`packages/tokens`](./packages/tokens)                     | `@arctic-ai-ry/tokens` — CSS/JSON tokens built on [`arcai-ai-design-system`](https://github.com/arctic-ai-ry/arcai-ai-design-system/tree/main/tokens) (light & dark). |
 | [`packages/ui`](./packages/ui)                             | `@arctic-ai-ry/ui` — minimal, accessible React primitives built on `@arctic-ai-ry/tokens`.                                                                            |
 | [`templates/starter-app`](./templates/starter-app)         | Reference starter app (TS + Vite + React + Vitest) with an OpenAI-compatible LLM wrapper and mock mode.                                                               |
-| [`.agents/skills`](./.agents/skills)                       | Shared workspace skills for AI coding agents (`github-pr`, `github-repo-metadata`).                                                                                   |
+| [`.agents/skills`](./.agents/skills)                       | Shared workspace skills for AI coding agents (`github-pr`, `github-repo-metadata`, `preview`, `spec-tdd`).                                                            |
 | [`.github/workflows`](./.github/workflows)                 | Monorepo CI and reusable `workflow_call` pipelines for downstream project repos.                                                                                      |
 
 ## Prerequisites (Needed Tools)

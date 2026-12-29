@@ -23,6 +23,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "node -e \"const fs=require('fs'); JSON.parse(fs.readFileSync('tokens.json','utf8')); console.log('Validated tokens.json');\""
+    "build": "node -e \"const fs=require('fs'); JSON.parse(fs.readFileSync('tokens.json','utf8')); console.log('Validated tokens.json');\"",
+    "test": "node --test tokens.test.mjs"
   }
 }
