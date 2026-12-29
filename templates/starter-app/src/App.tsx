@@ -1,24 +1,26 @@
 import { useState, type FormEvent } from 'react';
 import { Badge, Button, Card, StatusBanner } from '@arctic-ai-ry/ui';
-import { generateText, resolveLlmConfig, type LlmResult } from './lib/llm';
+import { DEFAULT_MOCK_MODEL, requestGeneration, type GenerationTarget } from './lib/api';
+import type { LlmResult } from './lib/llm';
 
 /**
  * Starter UI demonstrating Tailwind CSS v4, `@arctic-ai-ry/tokens`,
  * `@arctic-ai-ry/ui`, deterministic mock mode, and the server-side `/api/generate` proxy.
  */
 export function App() {
-  const config = resolveLlmConfig({ mode: 'mock' });
   const [prompt, setPrompt] = useState('Summarize how a volunteer AI pilot starts with SPEC.md.');
   const [result, setResult] = useState<LlmResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  async function runMockPrompt(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  const activeMode = result?.mode ?? 'mock';
+  const activeModel = result?.model ?? DEFAULT_MOCK_MODEL;
+
+  async function runGeneration(target: GenerationTarget) {
     setError(null);
     setIsLoading(true);
     try {
-      const response = await generateText(prompt, { mode: 'mock' });
+      const response = await requestGeneration(prompt, target);
       setResult(response);
     } catch (err) {
       setResult(null);
@@ -28,34 +30,15 @@ export function App() {
     }
   }
 
-  async function runServerApi() {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void runGeneration('mock');
+  }
+
+  function handleClear() {
+    setPrompt('');
+    setResult(null);
     setError(null);
-    setIsLoading(true);
-    try {
-      const res = await fetch('/api/generate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt }),
-      });
-      const isJson = res.headers.get('content-type')?.includes('application/json') ?? false;
-      const data = isJson ? ((await res.json()) as LlmResult & { error?: string }) : null;
-      if (!res.ok || !data) {
-        throw new Error(
-          data?.error ||
-            'Could not reach /api/generate. Start the local API with `npm run dev:api`.',
-        );
-      }
-      setResult(data);
-    } catch (err) {
-      setResult(null);
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Could not reach /api/generate. Start the local API with `npm run dev:api`.',
-      );
-    } finally {
-      setIsLoading(false);
-    }
   }
 
   return (
@@ -73,7 +56,7 @@ export function App() {
           </div>
           <div className="flex flex-wrap gap-2">
             <Badge tone="info">tier: sandbox</Badge>
-            <Badge tone="success">mode: {config.mode}</Badge>
+            <Badge tone={activeMode === 'live' ? 'warning' : 'success'}>mode: {activeMode}</Badge>
           </div>
         </div>
         <div className="arcai-gradient-line" aria-hidden="true" />
@@ -88,9 +71,9 @@ export function App() {
       <Card
         title="Model Contract Playground"
         subtitle="Verify prompt input, deterministic mock output, or the local /api/generate proxy."
-        headerAside={<Badge tone="neutral">{config.model}</Badge>}
+        headerAside={<Badge tone="neutral">{activeModel}</Badge>}
       >
-        <form className="flex flex-col gap-4" onSubmit={runMockPrompt}>
+        <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
           <label className="text-sm font-semibold" htmlFor="prompt-input">
             Synthetic prompt
           </label>
@@ -105,18 +88,15 @@ export function App() {
             <Button type="submit" disabled={isLoading}>
               {isLoading ? 'Running…' : 'Run mock prompt'}
             </Button>
-            <Button type="button" variant="secondary" disabled={isLoading} onClick={runServerApi}>
-              Send via /api/generate
-            </Button>
             <Button
               type="button"
-              variant="ghost"
-              onClick={() => {
-                setPrompt('');
-                setResult(null);
-                setError(null);
-              }}
+              variant="secondary"
+              disabled={isLoading}
+              onClick={() => void runGeneration('server')}
             >
+              Send via /api/generate
+            </Button>
+            <Button type="button" variant="ghost" onClick={handleClear}>
               Clear
             </Button>
           </div>
@@ -124,7 +104,7 @@ export function App() {
       </Card>
 
       {error && (
-        <StatusBanner tone="danger" title="Validation error">
+        <StatusBanner tone="danger" title="Request failed">
           {error}
         </StatusBanner>
       )}
