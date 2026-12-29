@@ -53,7 +53,17 @@ handing off a UI change or opening a PR.
 
    Verify it responds cleanly in mock mode before switching to live BYOK keys.
 
-3. **Run the Visual & Accessibility QA Checklist:**
+3. **Optional — inspect `@arctic-ai-ry/ui` visually in Storybook** (for design-system or token changes):
+
+   ```bash
+   # Interactive Storybook with Light/Dark theme toggle & axe-core a11y panel
+   npm run storybook
+
+   # Verify static Storybook build (matches CI)
+   npm run build-storybook
+   ```
+
+4. **Run the Visual & Accessibility QA Checklist:**
    - **Light & dark themes:** Verify contrast and token colors in both modes
      (`prefers-color-scheme` and `[data-theme="dark"]` / `[data-theme="light"]`).
    - **Arctic AI brand rules:** Confirm sharp `0px` corners (no unintended
@@ -68,6 +78,6 @@ handing off a UI change or opening a PR.
    - **Console & network:** Confirm zero uncaught errors, zero 404 assets, and
      no `openai` SDK / API keys in the browser bundle.
 
-4. **Report concisely:**
+5. **Report concisely:**
    Share the preview URL, which mode (`dev` vs `preview`, `mock` vs `live`) was
    checked, and any issues found or confirmed clear.
