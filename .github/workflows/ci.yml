@@ -17,3 +17,55 @@ jobs:
     uses: ./.github/workflows/reusable-ci-node.yml
     with:
       node-version: '22'
+
+  template-smoke-test:
+    name: Standalone starter-app smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install and build workspace packages
+        run: |
+          npm ci
+          npm run build --workspace=@arctic-ai-ry/tokens
+          npm run build --workspace=@arctic-ai-ry/ui
+
+      - name: Pack shared packages and test standalone starter-app
+        env:
+          LLM_API_KEY: ''
+          LLM_MODE: mock
+        run: |
+          PACK_DIR="${RUNNER_TEMP}/arctic-packs"
+          SMOKE_DIR="${RUNNER_TEMP}/starter-app-smoke"
+          mkdir -p "${PACK_DIR}" "${SMOKE_DIR}"
+
+          TOKENS_TGZ=$(npm pack --workspace=@arctic-ai-ry/tokens --pack-destination "${PACK_DIR}" | tail -n 1)
+          UI_TGZ=$(npm pack --workspace=@arctic-ai-ry/ui --pack-destination "${PACK_DIR}" | tail -n 1)
+
+          cp -R templates/starter-app/. "${SMOKE_DIR}/"
+
+          node -e "
+            const fs = require('fs');
+            const path = require('path');
+            const pkgPath = path.join(process.argv[1], 'package.json');
+            const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+            pkg.dependencies['@arctic-ai-ry/tokens'] = 'file:' + path.join(process.argv[2], process.argv[3]);
+            pkg.dependencies['@arctic-ai-ry/ui'] = 'file:' + path.join(process.argv[2], process.argv[4]);
+            fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n');
+          " "${SMOKE_DIR}" "${PACK_DIR}" "${TOKENS_TGZ}" "${UI_TGZ}"
+
+          cd "${SMOKE_DIR}"
+          npm install
+          npm run typecheck
+          npm run lint
+          npm run format:check
+          npm test
+          npm run build

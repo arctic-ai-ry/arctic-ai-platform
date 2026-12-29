@@ -4,7 +4,7 @@ import { generateText, resolveLlmConfig, type LlmResult } from './lib/llm';
 
 /**
  * Starter UI demonstrating Tailwind CSS v4, `@arctic-ai-ry/tokens`,
- * `@arctic-ai-ry/ui`, and deterministic mock-mode LLM execution.
+ * `@arctic-ai-ry/ui`, deterministic mock mode, and the server-side `/api/generate` proxy.
  */
 export function App() {
   const config = resolveLlmConfig({ mode: 'mock' });
@@ -13,7 +13,7 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function runMockPrompt(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
     setIsLoading(true);
@@ -23,6 +23,32 @@ export function App() {
     } catch (err) {
       setResult(null);
       setError(err instanceof Error ? err.message : 'Unexpected error while generating output.');
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  async function runServerApi() {
+    setError(null);
+    setIsLoading(true);
+    try {
+      const res = await fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt }),
+      });
+      const data = (await res.json()) as LlmResult & { error?: string };
+      if (!res.ok) {
+        throw new Error(data.error || `API request failed (${res.status}).`);
+      }
+      setResult(data);
+    } catch (err) {
+      setResult(null);
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Could not reach /api/generate. Start the local API with `npm run dev:api`.',
+      );
     } finally {
       setIsLoading(false);
     }
@@ -50,17 +76,17 @@ export function App() {
       </header>
 
       <StatusBanner tone="info" title="Synthetic Data & Zero-Cost Mock Mode">
-        Use synthetic or anonymized prompts only. No API key is needed locally or in PR CI; live
-        OpenAI-compatible calls belong on a server endpoint using <code>LLM_BASE_URL</code>,{' '}
-        <code>LLM_MODEL</code>, and <code>LLM_API_KEY</code>.
+        Use synthetic or anonymized prompts only. No API key is needed locally or in PR CI. For live
+        OpenAI-compatible calls, configure <code>.env</code> and run <code>npm run dev:api</code> so
+        requests go through <code>/api/generate</code> on the server.
       </StatusBanner>
 
       <Card
         title="Model Contract Playground"
-        subtitle="Verify prompt input, deterministic output, and error states."
+        subtitle="Verify prompt input, deterministic mock output, or the local /api/generate proxy."
         headerAside={<Badge tone="neutral">{config.model}</Badge>}
       >
-        <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+        <form className="flex flex-col gap-4" onSubmit={runMockPrompt}>
           <label className="text-sm font-semibold" htmlFor="prompt-input">
             Synthetic prompt
           </label>
@@ -71,13 +97,16 @@ export function App() {
             onChange={(e) => setPrompt(e.target.value)}
             placeholder="Enter a synthetic test prompt..."
           />
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button type="submit" disabled={isLoading}>
               {isLoading ? 'Running…' : 'Run mock prompt'}
             </Button>
+            <Button type="button" variant="secondary" disabled={isLoading} onClick={runServerApi}>
+              Send via /api/generate
+            </Button>
             <Button
               type="button"
-              variant="secondary"
+              variant="ghost"
               onClick={() => {
                 setPrompt('');
                 setResult(null);

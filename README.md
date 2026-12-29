@@ -27,7 +27,20 @@ flowchart LR
 | [`templates/starter-app`](./templates/starter-app)         | Reference starter app (TS + Vite + React + Vitest) with an OpenAI-compatible LLM wrapper and mock mode.                                                               |
 | [`.github/workflows`](./.github/workflows)                 | Monorepo CI and reusable `workflow_call` pipelines for downstream project repos.                                                                                      |
 
-## Quickstart (Local Development)
+## Start a New Project (Volunteers)
+
+1. Open a [Project Idea issue](https://github.com/arctic-ai-ry/arctic-ai-platform/issues/new?template=project-idea.yml) to place it on the Software Factory board.
+2. Scaffold a new standalone repo from `templates/starter-app` in one command:
+
+```bash
+npx degit arctic-ai-ry/arctic-ai-platform/templates/starter-app my-pilot
+cd my-pilot
+npm install
+```
+
+3. Fill in `SPEC.md` and `project.yaml`, commit `package-lock.json`, push to a new repo under `arctic-ai-ry`, and enable a `main` ruleset requiring the `security` and `ci` checks to pass.
+
+## Quickstart (Local Development in This Monorepo)
 
 Requires **Node.js >= 20** and **npm**.
 

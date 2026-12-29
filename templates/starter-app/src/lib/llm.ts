@@ -2,20 +2,22 @@
  * Model-agnostic OpenAI-compatible LLM wrapper.
  *
  * Configuration is read purely from environment variables (`LLM_BASE_URL`,
- * `LLM_MODEL`, `LLM_API_KEY`, `LLM_MODE`). When `LLM_API_KEY` is missing or
- * `LLM_MODE=mock`, the wrapper runs in deterministic mock mode so local UI
- * prototyping and PR CI stay at $0.
+ * `LLM_MODEL`, `LLM_API_KEY`, `LLM_MODE`). No vendor-specific model names or
+ * provider endpoints are hardcoded.
+ *
+ * When `LLM_API_KEY` is missing or `LLM_MODE=mock`, the wrapper runs in
+ * deterministic mock mode so local UI prototyping and PR CI stay at $0.
  *
  * SECURITY: Never expose real `LLM_API_KEY` values in client-side `VITE_*`
- * browser bundles for `published` apps. Run live LLM calls on a server/proxy.
+ * browser bundles. Run live LLM calls on the server (`server/index.ts` -> `/api/generate`).
  */
 
 export type LlmMode = 'mock' | 'live';
 
 export interface LlmConfig {
-  /** OpenAI-compatible base URL (e.g. `https://api.openai.com/v1` or local Ollama URL). */
-  baseUrl: string;
-  /** Target model identifier configured via environment variable. */
+  /** OpenAI-compatible base URL (required in `'live'` mode). */
+  baseUrl?: string;
+  /** Target model identifier configured via `LLM_MODEL` (required in `'live'` mode). */
   model: string;
   /** API key for live requests. Leave empty to use deterministic mock mode. */
   apiKey?: string;
@@ -45,18 +47,17 @@ export interface ChatCompletionClient {
   };
 }
 
-export const DEFAULT_LLM_BASE_URL = 'https://api.openai.com/v1';
-export const DEFAULT_LLM_MODEL = 'gpt-4o-mini';
+export const DEFAULT_MOCK_MODEL = 'mock-model';
 
 /**
  * Resolves LLM configuration from environment variables with safe mock defaults.
+ * Vendor endpoints and model names are never hardcoded for live mode.
  */
 export function resolveLlmConfig(
   overrides: Partial<LlmConfig> = {},
   env: Record<string, string | undefined> = typeof process !== 'undefined' ? process.env : {},
 ): LlmConfig {
-  const baseUrl = overrides.baseUrl || env.LLM_BASE_URL || DEFAULT_LLM_BASE_URL;
-  const model = overrides.model || env.LLM_MODEL || DEFAULT_LLM_MODEL;
+  const baseUrl = overrides.baseUrl || env.LLM_BASE_URL || undefined;
   const apiKey = overrides.apiKey ?? (env.LLM_API_KEY || undefined);
   const envMode = env.LLM_MODE?.toLowerCase();
 
@@ -70,6 +71,9 @@ export function resolveLlmConfig(
   } else {
     mode = 'mock';
   }
+
+  const configuredModel = overrides.model || env.LLM_MODEL || '';
+  const model = configuredModel || (mode === 'mock' ? DEFAULT_MOCK_MODEL : '');
 
   return { baseUrl, model, apiKey, mode };
 }
@@ -110,9 +114,17 @@ export async function generateText(
     throw new Error('LLM_API_KEY is required when running in live mode.');
   }
 
+  if (!config.model) {
+    throw new Error('LLM_MODEL is required when running in live mode.');
+  }
+
+  if (!injectedClient && !config.baseUrl) {
+    throw new Error('LLM_BASE_URL is required when running in live mode.');
+  }
+
   if (!injectedClient && typeof window !== 'undefined') {
     throw new Error(
-      'Live LLM calls are blocked in browser code to protect API keys. Proxy requests through a server endpoint or use mock mode.',
+      'Live LLM calls are blocked in browser code to protect API keys. Proxy requests through /api/generate on the server or use mock mode.',
     );
   }
 

@@ -23,7 +23,7 @@
     "./styles.css": "./dist/styles.css"
   },
   "publishConfig": {
-    "registry": "https://npm.pkg.github.com"
+    "access": "public"
   },
   "scripts": {
     "build": "vite build && tsc -p tsconfig.build.json && node -e \"import('node:fs').then((fs) => fs.copyFileSync('src/ui.css', 'dist/styles.css'))\"",

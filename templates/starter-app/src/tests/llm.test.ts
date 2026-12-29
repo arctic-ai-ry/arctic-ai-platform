@@ -1,18 +1,17 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  DEFAULT_LLM_BASE_URL,
-  DEFAULT_LLM_MODEL,
+  DEFAULT_MOCK_MODEL,
   generateText,
   resolveLlmConfig,
   type ChatCompletionClient,
 } from '../lib/llm';
 
 describe('resolveLlmConfig', () => {
-  it('defaults to mock mode when no API key is configured', () => {
+  it('defaults to mock mode with neutral model when no API key is configured', () => {
     const config = resolveLlmConfig({}, {});
     expect(config).toEqual({
-      baseUrl: DEFAULT_LLM_BASE_URL,
-      model: DEFAULT_LLM_MODEL,
+      baseUrl: undefined,
+      model: DEFAULT_MOCK_MODEL,
       apiKey: undefined,
       mode: 'mock',
     });
@@ -32,11 +31,18 @@ describe('resolveLlmConfig', () => {
     expect(config.model).toBe('test-model');
   });
 
-  it('falls back to defaults when LLM_BASE_URL or LLM_MODEL are empty strings', () => {
+  it('falls back to mock defaults when env vars are empty strings', () => {
     const config = resolveLlmConfig({}, { LLM_BASE_URL: '', LLM_MODEL: '', LLM_API_KEY: '' });
-    expect(config.baseUrl).toBe(DEFAULT_LLM_BASE_URL);
-    expect(config.model).toBe(DEFAULT_LLM_MODEL);
+    expect(config.baseUrl).toBeUndefined();
+    expect(config.model).toBe(DEFAULT_MOCK_MODEL);
     expect(config.mode).toBe('mock');
+  });
+
+  it('does not hardcode a vendor model when in live mode without LLM_MODEL', () => {
+    const config = resolveLlmConfig({}, { LLM_API_KEY: 'sk-synthetic-test' });
+    expect(config.mode).toBe('live');
+    expect(config.model).toBe('');
+    expect(config.baseUrl).toBeUndefined();
   });
 
   it('honors LLM_MODE=mock even when an API key is present', () => {
@@ -68,14 +74,44 @@ describe('generateText', () => {
   });
 
   it('rejects live mode when API key is missing', async () => {
-    await expect(generateText('Ping', { mode: 'live', apiKey: '' })).rejects.toThrow(
-      /LLM_API_KEY/i,
-    );
+    await expect(
+      generateText('Ping', {
+        mode: 'live',
+        apiKey: '',
+        model: 'test-model',
+        baseUrl: 'https://example.invalid/v1',
+      }),
+    ).rejects.toThrow(/LLM_API_KEY/i);
+  });
+
+  it('rejects live mode when LLM_MODEL is missing', async () => {
+    await expect(
+      generateText('Ping', {
+        mode: 'live',
+        apiKey: 'sk-synthetic-test',
+        baseUrl: 'https://example.invalid/v1',
+      }),
+    ).rejects.toThrow(/LLM_MODEL/i);
+  });
+
+  it('rejects live mode when LLM_BASE_URL is missing', async () => {
+    await expect(
+      generateText('Ping', {
+        mode: 'live',
+        apiKey: 'sk-synthetic-test',
+        model: 'test-model',
+      }),
+    ).rejects.toThrow(/LLM_BASE_URL/i);
   });
 
   it('blocks live mode in browser environments when no server client is injected', async () => {
     await expect(
-      generateText('Ping', { mode: 'live', apiKey: 'sk-synthetic-test' }),
+      generateText('Ping', {
+        mode: 'live',
+        apiKey: 'sk-synthetic-test',
+        model: 'test-model',
+        baseUrl: 'https://example.invalid/v1',
+      }),
     ).rejects.toThrow(/blocked in browser code/i);
   });
 
@@ -114,7 +150,11 @@ describe('generateText', () => {
     };
 
     await expect(
-      generateText('Ping', { mode: 'live', apiKey: 'sk-synthetic-test' }, mockClient),
+      generateText(
+        'Ping',
+        { mode: 'live', model: 'test-model', apiKey: 'sk-synthetic-test' },
+        mockClient,
+      ),
     ).rejects.toThrow(/empty response/i);
   });
 });
