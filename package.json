@@ -14,6 +14,7 @@
     "build": "npm run build --workspace=@arctic-ai-ry/tokens && npm run build --workspace=@arctic-ai-ry/ui && npm run build --workspace=starter-app",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
+    "test:coverage": "npm run test:coverage --workspaces --if-present",
     "lint": "oxlint",
     "format:check": "oxfmt --check",
     "format": "oxfmt"
