@@ -1,24 +1,26 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import { Badge, Button, Card, StatusBanner } from '@arctic-ai-ry/ui';
-import { generateText, resolveLlmConfig, type LlmResult } from './lib/llm';
+import { DEFAULT_MOCK_MODEL, requestGeneration, type GenerationTarget } from './lib/api';
+import type { LlmResult } from './lib/llm';
 
 /**
  * Starter UI demonstrating Tailwind CSS v4, `@arctic-ai-ry/tokens`,
- * `@arctic-ai-ry/ui`, and deterministic mock-mode LLM execution.
+ * `@arctic-ai-ry/ui`, deterministic mock mode, and the server-side `/api/generate` proxy.
  */
 export function App() {
-  const config = resolveLlmConfig({ mode: 'mock' });
   const [prompt, setPrompt] = useState('Summarize how a volunteer AI pilot starts with SPEC.md.');
   const [result, setResult] = useState<LlmResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  const activeMode = result?.mode ?? 'mock';
+  const activeModel = result?.model ?? DEFAULT_MOCK_MODEL;
+
+  async function runGeneration(target: GenerationTarget) {
     setError(null);
     setIsLoading(true);
     try {
-      const response = await generateText(prompt, { mode: 'mock' });
+      const response = await requestGeneration(prompt, target);
       setResult(response);
     } catch (err) {
       setResult(null);
@@ -26,6 +28,17 @@ export function App() {
     } finally {
       setIsLoading(false);
     }
+  }
+
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void runGeneration('mock');
+  }
+
+  function handleClear() {
+    setPrompt('');
+    setResult(null);
+    setError(null);
   }
 
   return (
@@ -43,22 +56,22 @@ export function App() {
           </div>
           <div className="flex flex-wrap gap-2">
             <Badge tone="info">tier: sandbox</Badge>
-            <Badge tone="success">mode: {config.mode}</Badge>
+            <Badge tone={activeMode === 'live' ? 'warning' : 'success'}>mode: {activeMode}</Badge>
           </div>
         </div>
         <div className="arcai-gradient-line" aria-hidden="true" />
       </header>
 
       <StatusBanner tone="info" title="Synthetic Data & Zero-Cost Mock Mode">
-        Use synthetic or anonymized prompts only. No API key is needed locally or in PR CI; live
-        OpenAI-compatible calls belong on a server endpoint using <code>LLM_BASE_URL</code>,{' '}
-        <code>LLM_MODEL</code>, and <code>LLM_API_KEY</code>.
+        Use synthetic or anonymized prompts only. No API key is needed locally or in PR CI. For live
+        OpenAI-compatible calls, configure <code>.env</code> and run <code>npm run dev:api</code> so
+        requests go through <code>/api/generate</code> on the server.
       </StatusBanner>
 
       <Card
         title="Model Contract Playground"
-        subtitle="Verify prompt input, deterministic output, and error states."
-        headerAside={<Badge tone="neutral">{config.model}</Badge>}
+        subtitle="Verify prompt input, deterministic mock output, or the local /api/generate proxy."
+        headerAside={<Badge tone="neutral">{activeModel}</Badge>}
       >
         <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
           <label className="text-sm font-semibold" htmlFor="prompt-input">
@@ -71,19 +84,19 @@ export function App() {
             onChange={(e) => setPrompt(e.target.value)}
             placeholder="Enter a synthetic test prompt..."
           />
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button type="submit" disabled={isLoading}>
               {isLoading ? 'Running…' : 'Run mock prompt'}
             </Button>
             <Button
               type="button"
               variant="secondary"
-              onClick={() => {
-                setPrompt('');
-                setResult(null);
-                setError(null);
-              }}
+              disabled={isLoading}
+              onClick={() => void runGeneration('server')}
             >
+              Send via /api/generate
+            </Button>
+            <Button type="button" variant="ghost" onClick={handleClear}>
               Clear
             </Button>
           </div>
@@ -91,7 +104,7 @@ export function App() {
       </Card>
 
       {error && (
-        <StatusBanner tone="danger" title="Validation error">
+        <StatusBanner tone="danger" title="Request failed">
           {error}
         </StatusBanner>
       )}

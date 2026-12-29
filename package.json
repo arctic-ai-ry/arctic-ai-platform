@@ -10,6 +10,7 @@
   ],
   "type": "module",
   "scripts": {
+    "start": "npm run dev --workspace=starter-app",
     "build": "npm run build --workspace=@arctic-ai-ry/tokens && npm run build --workspace=@arctic-ai-ry/ui && npm run build --workspace=starter-app",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
@@ -24,6 +25,6 @@
     "typescript": "^5.7.3"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.18"
   }
 }

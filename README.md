@@ -22,14 +22,36 @@ flowchart LR
 | [`docs/SPEC_TEMPLATE.md`](./docs/SPEC_TEMPLATE.md)         | Concise 1-page spec template for new projects and pilots.                                                                                                             |
 | [`docs/PROJECT_TIERS.md`](./docs/PROJECT_TIERS.md)         | `sandbox` vs. `published` governance tiers, `project.yaml` schema, and archiving policy.                                                                              |
 | [`docs/NONPROFIT_CREDITS.md`](./docs/NONPROFIT_CREDITS.md) | Tracker for GitHub, Microsoft, Google, and Finnish/OSS nonprofit programs.                                                                                            |
+| [`docs/GIT_WORKFLOW.md`](./docs/GIT_WORKFLOW.md)           | 1-page Git & Pull Request cheat sheet for volunteers.                                                                                                                 |
 | [`packages/tokens`](./packages/tokens)                     | `@arctic-ai-ry/tokens` — CSS/JSON tokens built on [`arcai-ai-design-system`](https://github.com/arctic-ai-ry/arcai-ai-design-system/tree/main/tokens) (light & dark). |
 | [`packages/ui`](./packages/ui)                             | `@arctic-ai-ry/ui` — minimal, accessible React primitives built on `@arctic-ai-ry/tokens`.                                                                            |
 | [`templates/starter-app`](./templates/starter-app)         | Reference starter app (TS + Vite + React + Vitest) with an OpenAI-compatible LLM wrapper and mock mode.                                                               |
+| [`.agents/skills`](./.agents/skills)                       | Shared workspace skills for AI coding agents (`github-pr`, `github-repo-metadata`).                                                                                   |
 | [`.github/workflows`](./.github/workflows)                 | Monorepo CI and reusable `workflow_call` pipelines for downstream project repos.                                                                                      |
 
-## Quickstart (Local Development)
+## Prerequisites (Needed Tools)
 
-Requires **Node.js >= 20** and **npm**.
+- **Node.js `>= 22.18`** and **npm** — runs workspaces, Vite, Vitest, Oxc (`oxlint` / `oxfmt`), and the native TypeScript dev API (`npm run dev:api`).
+- **Git `>= 2.41`** — required for SHA-256 repository support (with 2FA enabled on GitHub).
+- **GitHub CLI (`gh`)** _(optional, recommended)_ — used for PR workflows, CI checks, and `.agents/skills/` (`github-pr`, `github-repo-metadata`).
+- **AI coding tool of your choice (BYOK / BYOS)** _(optional)_ — e.g., Antigravity, Claude Code, GitHub Copilot, Codex, or Cursor (all read `AGENTS.md` automatically).
+
+## Start a New Project (Volunteers)
+
+1. Open a [Project Idea issue](https://github.com/arctic-ai-ry/arctic-ai-platform/issues/new?template=project-idea.yml) to place it on the Software Factory board.
+2. Scaffold a new standalone repo from `templates/starter-app` in one command:
+
+```bash
+npx degit arctic-ai-ry/arctic-ai-platform/templates/starter-app my-pilot
+cd my-pilot
+npm install
+```
+
+3. Fill in `SPEC.md` and `project.yaml`, commit `package-lock.json`, push to a new repo under `arctic-ai-ry`, and enable a `main` ruleset requiring the `security` and `ci` checks to pass.
+
+## Quickstart (Local Development in This Monorepo)
+
+Requires **Node.js >= 22.18** and **npm**.
 
 ```bash
 npm install
@@ -42,7 +64,7 @@ npm test
 To run the starter app locally:
 
 ```bash
-npm run dev --workspace=starter-app
+npm start
 ```
 
 By default, the starter app runs in **mock LLM mode** with no API key required. Copy `templates/starter-app/.env.example` to `templates/starter-app/.env` only when testing against a live OpenAI-compatible endpoint with your own BYOK key.

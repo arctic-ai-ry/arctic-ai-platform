@@ -1,5 +1,5 @@
 name: starter-app
-owner: '@arctic-ai-ry'
+owner: '@your-github-handle'
 backup_owner: '' # Required when tier is "published"
 tier: sandbox # sandbox | published
 status: active # active | paused | archived

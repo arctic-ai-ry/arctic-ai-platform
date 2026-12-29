@@ -1,0 +1,46 @@
+name: Project Idea
+description: Propose a new volunteer project or pilot for the Arctic AI Software Factory
+title: '[Idea] '
+labels: ['idea']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Start here to put an idea on the Arctic AI Software Factory board (`Idea` -> `SPEC Ready`).
+        Remember our hard GDPR rule: **synthetic or anonymized data only** in development and demos.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem & Goal
+      description: What problem are we solving, for whom, and what does success look like in 1-3 sentences?
+    validations:
+      required: true
+
+  - type: input
+    id: owner
+    attributes:
+      label: Proposed Owner
+      description: GitHub handle of the volunteer championing this idea
+      placeholder: '@your-github-handle'
+    validations:
+      required: true
+
+  - type: dropdown
+    id: tier
+    attributes:
+      label: Target Tier
+      description: See docs/PROJECT_TIERS.md for tier requirements
+      options:
+        - sandbox (Pilot / Prototype)
+        - published (Live / Maintained)
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: security
+    attributes:
+      label: Data & Security Confirmation
+      options:
+        - label: This project will use synthetic or anonymized data only during development and demos (no PII, member lists, or confidential partner data).
+          required: true

@@ -1,10 +1,10 @@
 # Arctic AI Starter App
 
-![Tier](https://img.shields.io/badge/tier-sandbox-0b6bcb)
-![LLM Mode](https://img.shields.io/badge/LLM-BYOK%20%2F%20Mock-0ea5a4)
-![License](https://img.shields.io/badge/license-MIT-4b627a)
+![Tier](https://img.shields.io/badge/tier-sandbox-013047)
+![LLM Mode](https://img.shields.io/badge/LLM-BYOK%20%2F%20Mock-17b588)
+![License](https://img.shields.io/badge/license-MIT-06547f)
 
-Reference starter template for **Arctic AI Association (`Arctic AI ry`)** projects — built with TypeScript, Vite, React, Tailwind CSS v4, Vitest, Oxc (`oxlint` + `oxfmt`), self-hosted `@fontsource-variable/*` fonts, `@arctic-ai-ry/tokens`, `@arctic-ai-ry/ui`, and a thin OpenAI-compatible LLM wrapper.
+Reference starter template for **Arctic AI Association (`Arctic AI ry`)** projects — built with TypeScript, Vite, React, Tailwind CSS v4, Vitest, Oxc (`oxlint` + `oxfmt`), self-hosted `@fontsource-variable/*` fonts, `@arctic-ai-ry/tokens`, `@arctic-ai-ry/ui`, and a thin OpenAI-compatible LLM wrapper with a minimal Node `/api/generate` server proxy.
 
 ## Software Factory Workflow
 
@@ -20,25 +20,30 @@ flowchart LR
 
 ```bash
 npm install
-npm run dev
+npm start
 ```
 
-No API key is required to run locally or pass tests — mock mode is enabled by default.
+(`npm run dev` also starts the Vite dev server.) No API key is required to run locally or pass tests — mock mode is enabled by default. See [Git & PR Workflow Guide](https://github.com/arctic-ai-ry/arctic-ai-platform/blob/main/docs/GIT_WORKFLOW.md) for branching and PR steps.
 
-## Environment Variables (BYOK)
+## Live LLM Calls (Server-Side BYOK)
 
-Copy `.env.example` to `.env` when testing `src/lib/llm.ts` from Node/server code with your own API key:
+To test against a real OpenAI-compatible endpoint without exposing keys to the browser:
 
-- `LLM_BASE_URL` — OpenAI-compatible API base URL (default: `https://api.openai.com/v1`)
-- `LLM_MODEL` — Model name (default: `gpt-4o-mini`)
-- `LLM_API_KEY` — Provider API key (leave blank for deterministic mock mode)
-- `LLM_MODE` — Optional: set to `mock` to force mock responses
+1. Copy `.env.example` to `.env` and fill in `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, and `LLM_MODE=live`.
+2. Start the local Node API server in one terminal:
+   ```bash
+   npm run dev:api
+   ```
+3. Start the Vite frontend in another terminal (`npm run dev`). Vite proxies `/api/*` to `http://127.0.0.1:8787`, keeping `LLM_API_KEY` strictly on the server.
 
-> **Standalone usage (outside `arctic-ai-platform`):** Configure `.npmrc` to pull `@arctic-ai-ry/*` packages from GitHub Packages:
->
-> ```
-> @arctic-ai-ry:registry=https://npm.pkg.github.com
-> ```
+## New Repo Setup Checklist
+
+When scaffolding a new project from this template:
+
+- [ ] Fill in `SPEC.md` and update `project.yaml` (`name`, `owner`, `review_date`).
+- [ ] Run `npm install` and commit `package-lock.json` so CI uses deterministic `npm ci`.
+- [ ] Update `.github/CODEOWNERS` before promoting from `sandbox` to `published`.
+- [ ] On GitHub, enable a `main` branch ruleset requiring `security / Secret scan (gitleaks)` and `ci / Node checks` to pass (until org-level rulesets are active).
 
 ## Verification
 
