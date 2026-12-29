@@ -67,6 +67,14 @@ To run the starter app locally:
 npm start
 ```
 
+To inspect `@arctic-ai-ry/ui` components visually in Storybook (light/dark toggle + a11y checks):
+
+```bash
+npm run storybook
+# or build static Storybook:
+npm run build-storybook
+```
+
 By default, the starter app runs in **mock LLM mode** with no API key required. Copy `templates/starter-app/.env.example` to `templates/starter-app/.env` only when testing against a live OpenAI-compatible endpoint with your own BYOK key.
 
 ## Using Reusable Workflows in Project Repos
