@@ -28,6 +28,8 @@ import { Badge, Button, Card, StatusBanner } from '@arctic-ai-ry/ui';
 
 ## Visual Testing & Storybook
 
+- **Live Storybook (GitHub Pages):** https://arctic-ai-ry.github.io/arctic-ai-platform/
+
 Run interactive Storybook (includes a light/dark theme toggle and `@storybook/addon-a11y` checks):
 
 ```bash
