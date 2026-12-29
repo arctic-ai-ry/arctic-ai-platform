@@ -78,6 +78,11 @@ jobs:
         if: ${{ inputs.run-format-check }}
         run: npm run format:check --if-present
 
+      - name: Run test guards (no skipped/focused tests)
+        run: |
+          npm run test:gates --if-present
+          npm run check:gates --if-present
+
       - name: Run deterministic tests ($0, no LLM_API_KEY)
         env:
           LLM_API_KEY: ''

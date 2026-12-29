@@ -18,6 +18,14 @@ Turn `SPEC.md` into an executable contract before writing implementation code.
 - **Skip strict TDD for:** Early visual/CSS layout prototyping (`Design/Proto`)
   or pure documentation edits.
 
+## Small-Change Fast Lane
+
+For tiny bugfixes or isolated tweaks, skip full `SPEC.md` ceremony:
+
+1. Write 1 failing regression test reproducing the bug (confirm RED).
+2. Implement the minimal fix (confirm GREEN).
+3. Run the verification suite and note the RED → GREEN evidence in the PR.
+
 ## Steps
 
 1. **Read `SPEC.md` first:**
@@ -38,12 +46,16 @@ Turn `SPEC.md` into an executable contract before writing implementation code.
      make `npm test` pass. If a test conflicts with a requirement change, ask a
      human to approve updating `SPEC.md` first.
 
-4. **Verify full suite:**
+4. **Verify full suite & record evidence:**
 
    ```bash
+   npm run check:gates
    npm run typecheck
    npm run lint
    npm run format:check
    npm test
    npm run build
    ```
+
+   Include a brief **RED → GREEN** note in the PR summary (which test failed
+   before coding and why, plus the passing test count afterward).
