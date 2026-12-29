@@ -48,9 +48,8 @@ understand what the repo does.
    ```
 
    _(Omit `--homepage` if no public URL applies. Use `--remove-topic <name>` to
-   clean up stale topics. On Windows with `gh.cmd`, keep `--description` strictly
-   single-line because `cmd.exe` batch wrappers truncate multi-line arguments at
-   the first newline.)_
+   clean up stale topics. Keep `--description` strictly single-line so it works
+   reliably across macOS, Linux, and Windows shells.)_
 
 5. **Verify the update:**
 

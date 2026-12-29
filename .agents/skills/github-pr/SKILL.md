@@ -1,25 +1,26 @@
 ---
 name: github-pr
 description: >-
-  Create and update GitHub Pull Requests safely across Windows and POSIX using
-  the GitHub CLI (gh). Use whenever creating or editing a PR title/body or
-  updating a PR summary after follow-up commits in arctic-ai-ry repositories.
+  Create and update GitHub Pull Requests reliably across macOS, Linux, and
+  Windows using the GitHub CLI (gh). Use whenever creating or editing a PR
+  title/body or updating a PR summary after follow-up commits in arctic-ai-ry
+  repositories.
 ---
 
 # GitHub Pull Request Updates
 
-Keep PR descriptions accurate and avoid Windows `gh.cmd` multi-line argument
-truncation.
+Keep PR descriptions accurate and avoid shell or CLI-wrapper quoting/newline
+issues across macOS, Linux, and Windows.
 
 ## Rules
 
 1. **Always use `--body-file` for multi-line PR descriptions:**
-   On Windows, passing a multi-line string to `--body "..."` through `gh.cmd`
-   truncates the body at the first newline. Write the Markdown body to a
-   temporary file (e.g., scratch dir or `$env:TEMP\pr-body.md`) and pass
-   `--body-file`:
+   Write the Markdown body to a temporary file (e.g., `/tmp/pr-body.md` or a
+   scratch file) and pass `--body-file` instead of an inline multi-line
+   `--body` string. This works identically on macOS, Linux, and Windows (and
+   avoids quoting/newline truncation in batch wrappers such as `gh.cmd`):
 
-   ```powershell
+   ```bash
    gh pr create -R <owner>/<repo> --base main --head <branch> --title "<title>" --body-file "<path-to-body.md>"
    gh pr edit <number> -R <owner>/<repo> --body-file "<path-to-body.md>"
    ```
