@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import { Badge, Button, Card, StatusBanner } from '@arctic-ai-ry/ui';
 import { DEFAULT_MOCK_MODEL, requestGeneration, type GenerationTarget } from './lib/api';
 import type { LlmResult } from './lib/llm';
@@ -30,7 +30,7 @@ export function App() {
     }
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     void runGeneration('mock');
   }
