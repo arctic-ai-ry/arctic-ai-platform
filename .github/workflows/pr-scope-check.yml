@@ -1,0 +1,56 @@
+name: PR Scope Notice
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  scope-notice:
+    name: Spotlight spec, test, and policy changes
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Summarize sensitive or contract files changed in PR
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          CHANGED=$(git diff --name-only "${BASE_SHA}...${HEAD_SHA}")
+
+          SPEC_FILES=$(echo "${CHANGED}" | grep -E '(^|/)SPEC\.md$|^docs/SPEC_TEMPLATE\.md$' || true)
+          TEST_FILES=$(echo "${CHANGED}" | grep -E '\.(test|spec)\.(ts|tsx|js|jsx|mjs|cjs)$' || true)
+          POLICY_FILES=$(echo "${CHANGED}" | grep -E '^(AGENTS\.md|docs/SECURITY\.md|\.github/workflows/|scripts/)' || true)
+
+          {
+            echo "## PR Scope Spotlight"
+            echo ""
+            if [ -z "${SPEC_FILES}${TEST_FILES}${POLICY_FILES}" ]; then
+              echo "No spec, test, security, or CI workflow files modified."
+            else
+              if [ -n "${SPEC_FILES}" ]; then
+                echo "### Spec Files"
+                echo "${SPEC_FILES}" | sed 's/^/- `/; s/$/`/'
+                echo ""
+                echo "::notice::PR modifies spec files — verify scope changes were approved."
+              fi
+              if [ -n "${TEST_FILES}" ]; then
+                echo "### Test Files"
+                echo "${TEST_FILES}" | sed 's/^/- `/; s/$/`/'
+                echo ""
+                echo "::notice::PR modifies test files — verify existing assertions were not weakened."
+              fi
+              if [ -n "${POLICY_FILES}" ]; then
+                echo "### Security / Policy / CI Files"
+                echo "${POLICY_FILES}" | sed 's/^/- `/; s/$/`/'
+                echo ""
+                echo "::notice::PR modifies policy, security, or CI files — review carefully."
+              fi
+            fi
+          } >> "${GITHUB_STEP_SUMMARY}"
