@@ -42,9 +42,6 @@ Linux, and Windows.
    npm install
    ```
 
-   _(Note: `@arctic-ai-ry/tokens` and `@arctic-ai-ry/ui` must be published to
-   npmjs.org first — see `docs/PLATFORM_USAGE.md` section 5.)_
-
 3. **Draft `SPEC.md` and `project.yaml`:**
    - Fill out `SPEC.md` from the user's goal (problem, non-goals, synthetic
      data boundary, API/model contract, UI sketch, and Write-First test cases).
