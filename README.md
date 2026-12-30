@@ -107,7 +107,7 @@ To run the starter app locally:
 npm start
 ```
 
-To inspect the interactive status dashboard and `@arctic-ai-ry/ui` components locally in Storybook (light/dark toggle + a11y checks) — or browse the [live interactive dashboard & Storybook on GitHub Pages](https://arctic-ai-ry.github.io/arctic-ai-platform/):
+To inspect `@arctic-ai-ry/ui` components visually in Storybook (light/dark toggle + a11y checks) — or browse the [live Storybook Primitives on GitHub Pages](https://arctic-ai-ry.github.io/arctic-ai-platform/?path=/story/primitives-badge--neutral):
 
 ```bash
 npm run storybook
