@@ -3,7 +3,7 @@ name: Release Packages
 on:
   push:
     tags:
-      - "v*"
+      - 'v*'
   workflow_dispatch:
     inputs:
       dry-run:
@@ -27,8 +27,8 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: "22"
-          registry-url: "https://registry.npmjs.org"
+          node-version: '22'
+          registry-url: 'https://registry.npmjs.org'
           cache: npm
           cache-dependency-path: package-lock.json
 
@@ -37,7 +37,7 @@ jobs:
 
       - name: Build, typecheck, lint, format, test
         env:
-          LLM_API_KEY: ""
+          LLM_API_KEY: ''
           LLM_MODE: mock
         run: |
           npm run build
