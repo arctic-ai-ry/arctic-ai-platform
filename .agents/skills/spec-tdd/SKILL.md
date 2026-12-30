@@ -45,11 +45,14 @@ For tiny bugfixes or isolated tweaks, skip full `SPEC.md` ceremony:
    - **Hard guardrail:** Never weaken, `.skip`, or delete a failing spec test to
      make `npm test` pass. If a test conflicts with a requirement change, ask a
      human to approve updating `SPEC.md` first.
+   - **Localized apps (`fi`/`en`):** Prefer returning structured error codes or
+     keys from validators rather than hardcoded English prose so UI
+     localization stays clean without string-matching maps.
 
 4. **Verify full suite & record evidence:**
 
    ```bash
-   npm run check:gates
+   npm run check:gates # arctic-ai-platform monorepo (skip if not in app package.json)
    npm run typecheck
    npm run lint
    npm run format:check

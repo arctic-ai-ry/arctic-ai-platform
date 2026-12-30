@@ -42,17 +42,18 @@ Linux, and Windows.
    npm install
    ```
 
-3. **Draft `SPEC.md` and `project.yaml`:**
+3. **Draft `SPEC.md`, `project.yaml`, and starter placeholders:**
    - Fill out `SPEC.md` from the user's goal (problem, non-goals, synthetic
      data boundary, API/model contract, UI sketch, and Write-First test cases).
    - Update `project.yaml` (`name`, `owner`, `tier`, `status: active`,
      `review_date` 6 months out).
-   - Update `templates/starter-app`'s placeholder `README.md` title and intro
-     for the new app.
+   - Update `package.json` (`name`, `description`), `index.html` (`<title>` and
+     `<html lang>`), and `README.md` title and intro for the new app.
 
 4. **Verify locally ($0, mock mode):**
 
    ```bash
+   npm run format
    npm run typecheck
    npm run lint
    npm run format:check
@@ -82,3 +83,8 @@ Linux, and Windows.
      org-level rulesets are active).
    - Point them to `SPEC.md` and the `spec-tdd` skill to write failing tests
      for their first feature.
+   - If they want a static synthetic preview on GitHub Pages, build with
+     `npx vite build --base=/<app-name>/` in a least-privilege Pages workflow
+     (note: GitHub Pages is static-only and requires a public repo on free
+     plans; use Cloudflare Pages/Workers or Vercel when a live `/api/*` backend
+     is needed).

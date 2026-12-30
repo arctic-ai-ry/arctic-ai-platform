@@ -68,13 +68,18 @@ handing off a UI change or opening a PR.
      (`prefers-color-scheme` and `[data-theme="dark"]` / `[data-theme="light"]`).
    - **Arctic AI brand rules:** Confirm sharp `0px` corners (no unintended
      rounded cards/pills), `Archivo` display titles, `Familjen Grotesk` body
-     text, and self-hosted fonts loading with zero external CDN requests.
+     text, self-hosted fonts loading with zero external CDN requests, and clear
+     button affordance (prefer bordered `variant="secondary"` over borderless
+     `variant="ghost"` for primary toolbar or destructive actions on light
+     `#fefefe` surfaces).
    - **Core UI states:** Empty/ready, loading, success output, and error banner
      (including non-JSON API error when `/api/generate` is stopped).
    - **Responsive layout:** Check desktop (~1280px) and mobile (~375px) widths
      with no horizontal overflow.
    - **Keyboard & accessibility:** Tab through all interactive controls, verify
-     visible focus rings, semantic headings, and labeled form inputs.
+     visible focus rings, semantic headings, labeled form inputs with explicit
+     `id`/`name` attributes (no DevTools form-field issues), and screen-reader
+     new-tab hints on external links.
    - **Console & network:** Confirm zero uncaught errors, zero 404 assets, and
      no `openai` SDK / API keys in the browser bundle.
 
