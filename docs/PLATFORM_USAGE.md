@@ -63,7 +63,14 @@ flowchart LR
 - **CI & security check updates:** App repos reference `@main` of `reusable-security.yml` and `reusable-ci-node.yml`, so improvements apply automatically.
 - **Agent rules & skills:** Copy updates to `AGENTS.md` or `.agents/skills/` only when a project needs them.
 
-## 5. Current Platform Status (Ready for External Apps)
+## 5. Hosting & Deployment Quick-Guide
+
+| Hosting Target                          | Best For                                        | Live `/api/*` & Server Secrets?   | Notes                                                                                                   |
+| --------------------------------------- | ----------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| **GitHub Pages**                        | Static synthetic previews, Storybook, docs      | No (static-only)                  | Build with `npx vite build --base=/<app-name>/` for project subpaths. Free plans require a public repo. |
+| **Cloudflare Pages + Workers / Vercel** | Live apps embedding on `arcai.fi` with `/api/*` | Yes (same-origin server env vars) | Keep `LLM_API_KEY` and service-account credentials strictly on the server (never `VITE_*`).             |
+
+## 6. Current Platform Status (Ready for External Apps)
 
 - **`@arctic-ai-ry/tokens` & `@arctic-ai-ry/ui`:** Published on **npmjs.org** (latest `0.1.1`) via **OIDC Trusted Publishing** with Sigstore provenance (zero long-lived `NPM_TOKEN` secrets).
 - **Live Storybook:** Deployed on **GitHub Pages** at https://arctic-ai-ry.github.io/arctic-ai-platform/.

@@ -35,7 +35,7 @@ function startServer(port: number): Promise<ChildProcess> {
     }, 5_000);
 
     child.stdout?.on('data', (chunk: Buffer) => {
-      if (chunk.toString('utf8').includes('Starter API listening')) {
+      if (chunk.toString('utf8').includes('listening on http://')) {
         clearTimeout(timeout);
         resolve(child);
       }
