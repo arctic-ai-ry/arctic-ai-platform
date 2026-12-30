@@ -38,6 +38,11 @@ const preview: Preview = {
     },
   ],
   parameters: {
+    options: {
+      storySort: {
+        order: ['Overview', 'Primitives', '*'],
+      },
+    },
     a11y: {
       test: 'todo',
     },
