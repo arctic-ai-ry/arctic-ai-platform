@@ -35,6 +35,7 @@ Describe inputs, outputs, and failure modes so tests and mock mode stay determin
 
 - **Core screens / states:** _(Empty, loading, success, error)_
 - **Shared primitives reused:** _(`@arctic-ai-ry/tokens`, `@arctic-ai-ry/ui` — e.g., `Card`, `Button`, `Badge`, `StatusBanner`)_
+- **Supported locales:** _(`en` / `fi` — see `docs/LOCALIZATION.md`)_
 - **Accessibility notes:** _(Keyboard navigation, labels, dark/light contrast)_
 
 ## 6. Acceptance Criteria & Test Cases (Write First)
