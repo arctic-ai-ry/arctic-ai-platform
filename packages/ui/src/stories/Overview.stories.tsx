@@ -217,10 +217,6 @@ function FactoryOverviewPage() {
         <div className="arcai-gradient-line" aria-hidden="true" />
       </header>
 
-      <StatusBanner tone="info" title={t.bannerTitle}>
-        {t.bannerBody}
-      </StatusBanner>
-
       <section aria-labelledby="status-heading" className="flex flex-col gap-3">
         <h2 id="status-heading" className="m-0 text-lg font-bold">
           {t.statusHeading}
@@ -271,6 +267,10 @@ function FactoryOverviewPage() {
           </Card>
         </div>
       </section>
+
+      <StatusBanner tone="info" title={t.bannerTitle}>
+        {t.bannerBody}
+      </StatusBanner>
 
       <Card
         title={t.workflowHeading}
@@ -371,7 +371,7 @@ function FactoryOverviewPage() {
 }
 
 const meta = {
-  title: 'Overview/Software Factory & Status',
+  title: 'Overview/Status & Software Factory',
   component: FactoryOverviewPage,
   parameters: {
     layout: 'padded',
