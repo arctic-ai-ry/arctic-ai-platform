@@ -63,10 +63,9 @@ flowchart LR
 - **CI & security check updates:** App repos reference `@main` of `reusable-security.yml` and `reusable-ci-node.yml`, so improvements apply automatically.
 - **Agent rules & skills:** Copy updates to `AGENTS.md` or `.agents/skills/` only when a project needs them.
 
-## 5. One-Time Platform Prerequisite (Before First External App)
+## 5. Current Platform Status (Ready for External Apps)
 
-For `npx degit ... && npm install` to work outside this monorepo without local tarballs, publish `@arctic-ai-ry/tokens` and `@arctic-ai-ry/ui` to **npmjs.org** once:
-
-1. Create the `@arctic-ai-ry` organization on **npmjs.org**.
-2. Configure **Trusted Publishing** (or an `NPM_TOKEN` repository secret) for `.github/workflows/release-packages.yml`.
-3. Push tag **`v0.1.0`** to `arctic-ai-ry/arctic-ai-platform` to trigger publication with provenance.
+- **`@arctic-ai-ry/tokens` & `@arctic-ai-ry/ui`:** Published on **npmjs.org** (latest `0.1.1`) via **OIDC Trusted Publishing** with Sigstore provenance (zero long-lived `NPM_TOKEN` secrets).
+- **Live Storybook:** Deployed on **GitHub Pages** at https://arctic-ai-ry.github.io/arctic-ai-platform/.
+- **CI & Quality Gates:** `reusable-security.yml` (`gitleaks`), `reusable-ci-node.yml`, standalone starter-app smoke test, Storybook build, and `pr-scope-check.yml` all active.
+- **Releasing future package updates:** Bump versions in `packages/*/package.json`, merge to `main`, and push a `v*` tag to trigger `.github/workflows/release-packages.yml` over OIDC.
