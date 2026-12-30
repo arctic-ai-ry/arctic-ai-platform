@@ -1,6 +1,6 @@
 {
   "name": "@arctic-ai-ry/tokens",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Framework-agnostic Arctic AI Association design tokens (CSS custom properties and JSON) supporting light and dark themes.",
   "license": "MIT",
   "repository": {
