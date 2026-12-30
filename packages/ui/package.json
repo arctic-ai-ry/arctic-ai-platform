@@ -5,7 +5,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/arctic-ai-ry/arctic-ai-platform.git",
+    "url": "git+https://github.com/arctic-ai-ry/arctic-ai-platform.git",
     "directory": "packages/ui"
   },
   "files": [
