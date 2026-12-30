@@ -249,7 +249,7 @@ function FactoryOverviewPage() {
             <div className="flex flex-wrap gap-2">
               <Badge tone="success">Google: Exists</Badge>
               <Badge tone="warning">GitHub: Waiting</Badge>
-              <Badge tone="warning">Microsoft: Waiting</Badge>
+              <Badge tone="success">Microsoft: Approved</Badge>
             </div>
           </Card>
 
