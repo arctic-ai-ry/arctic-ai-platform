@@ -6,6 +6,8 @@ Foundation monorepo for **Arctic AI Association (`Arctic AI ry`)** — a lightwe
 
 ![Arctic AI Software Factory overview](./docs/assets/software-factory.svg)
 
+**[Open live interactive dashboard →](https://arctic-ai-ry.github.io/arctic-ai-platform/)** _(platform & pilot status, interactive 7-stage workflow, `EN / FI` toggle, and `@arctic-ai-ry/ui` components)_
+
 <details>
 <summary>Editable Mermaid diagram (3 swimlanes)</summary>
 
@@ -105,7 +107,7 @@ To run the starter app locally:
 npm start
 ```
 
-To inspect `@arctic-ai-ry/ui` components visually in Storybook (light/dark toggle + a11y checks) — or browse the [live Storybook on GitHub Pages](https://arctic-ai-ry.github.io/arctic-ai-platform/):
+To inspect `@arctic-ai-ry/ui` components visually in Storybook (light/dark toggle + a11y checks) — or browse the [live Storybook Primitives on GitHub Pages](https://arctic-ai-ry.github.io/arctic-ai-platform/?path=/story/primitives-badge--neutral):
 
 ```bash
 npm run storybook
