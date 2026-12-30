@@ -4,15 +4,46 @@ Foundation monorepo for **Arctic AI Association (`Arctic AI ry`)** — a lightwe
 
 ## Software Factory Workflow
 
+![Arctic AI Software Factory overview](./docs/assets/software-factory.svg)
+
+<details>
+<summary>Editable Mermaid diagram (3 swimlanes)</summary>
+
 ```mermaid
 flowchart LR
-  Idea["Idea"] --> Spec["SPEC Ready<br/>(SPEC.md)"]
-  Spec --> Proto["Design / Proto<br/>(tokens + ui)"]
-  Proto --> Tests["Tests First<br/>(Failing Spec Tests)"]
-  Tests --> Impl["AI Implementation<br/>(Make Tests Green)"]
-  Impl --> Review["Review & CI<br/>(Zero-Cost Checks)"]
-  Review --> Pub["Published<br/>(Named Owner + Cap)"]
+  subgraph Human["You / Human (Orchestrator)"]
+    Idea["1. Idea<br/>(issue template)"]
+    Spec["2. SPEC Ready<br/>(SPEC.md)"]
+    Merge["Approve & Merge<br/>(PR ruleset)"]
+  end
+
+  subgraph Agent["AI Agent Skills (AGENTS.md + SPEC.md)"]
+    Scaffold["new-app<br/>(scaffold repo)"]
+    Proto["3. Design / Proto<br/>(tokens + ui)"]
+    Tests["4. Tests First<br/>(spec-tdd Red)"]
+    Impl["5. Build<br/>(spec-tdd Green)"]
+    QA["preview<br/>(browser & a11y QA)"]
+    Review["pr-review<br/>(fresh read-only)"]
+  end
+
+  subgraph CI["Automated CI ($0, no API keys)"]
+    Gates["gitleaks +<br/>check-test-guards"]
+    Checks["tsc · oxlint · oxfmt<br/>vitest (mock mode)"]
+    Pub["7. Publish<br/>(OIDC / Pages)"]
+  end
+
+  Idea --> Spec
+  Spec --> Scaffold --> Proto --> Tests --> Impl --> QA --> Review
+  Impl --> Gates --> Checks --> Review
+  Review --> Merge --> Pub
+
+  style Human fill:#f8fafc,stroke:#013047,stroke-width:2px,color:#013047
+  style Agent fill:#f0f7fb,stroke:#06547f,stroke-width:2px,color:#013047
+  style CI fill:#effbf6,stroke:#17b588,stroke-width:2px,color:#013047
+  style Pub fill:#013047,stroke:#1efd6e,stroke-width:2px,color:#fefefe
 ```
+
+</details>
 
 ## Repository Structure
 
