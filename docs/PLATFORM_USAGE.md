@@ -62,8 +62,18 @@ flowchart LR
 - **Design tokens & UI updates:** Dependabot (pre-configured in the starter template) opens weekly PRs for new `@arctic-ai-ry/tokens` and `@arctic-ai-ry/ui` releases.
 - **CI & security check updates:** App repos reference `@main` of `reusable-security.yml` and `reusable-ci-node.yml`, so improvements apply automatically.
 - **Agent rules & skills:** Copy updates to `AGENTS.md` or `.agents/skills/` only when a project needs them.
+- **Template baseline sync checklist (for older app repos):** Compare `package.json`, `src/vite-env.d.ts`, `.github/dependabot.yml`, and `src/lib/i18n.ts` against `templates/starter-app` in one PR, then run `typecheck`, `lint`, `format:check`, `test`, and `build`.
 
-## 5. Hosting & Deployment Quick-Guide
+## 5. Persistence & Hosting Quick-Guide
+
+### Persistence Options (BYOS / Zero-Cost)
+
+Keep storage behind a small interface with an **in-memory store** as the default for local mock mode and `$0` PR CI:
+
+- **Google for Nonprofits (Workspace):** Free Drive, Docs, Sheets, and Calendar — **not** an automatic free GCP database grant. For event/moderation apps, a two-calendar Google Calendar workflow (public `approved` calendar + private `pending` review calendar via server-side service-account JWT and `fetch`, zero extra SDK) gives free storage and built-in moderation UI.
+- **Relational apps (`published`):** Use SQLite / Cloudflare D1 or managed Postgres with an **EU region** (e.g., Supabase, Neon) behind the same store interface.
+
+### Hosting Targets
 
 | Hosting Target                          | Best For                                        | Live `/api/*` & Server Secrets?   | Notes                                                                                                   |
 | --------------------------------------- | ----------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------- |
