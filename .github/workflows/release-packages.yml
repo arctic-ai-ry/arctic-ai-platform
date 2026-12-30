@@ -47,8 +47,6 @@ jobs:
           npm test
 
       - name: Publish @arctic-ai-ry/tokens
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           if [ "${{ inputs.dry-run }}" = "true" ]; then
             npm publish --workspace=@arctic-ai-ry/tokens --access public --dry-run
@@ -57,8 +55,6 @@ jobs:
           fi
 
       - name: Publish @arctic-ai-ry/ui
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           if [ "${{ inputs.dry-run }}" = "true" ]; then
             npm publish --workspace=@arctic-ai-ry/ui --access public --dry-run
