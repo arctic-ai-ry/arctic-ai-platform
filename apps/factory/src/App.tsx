@@ -156,12 +156,16 @@ export function App() {
   useEffect(() => {
     const sources = eventSourcesRef.current;
     const timers = pollTimersRef.current;
+    const activeRunIds = activeRunIdsRef.current;
     return () => {
       for (const stream of Object.values(sources)) {
         stream.close();
       }
       for (const timer of Object.values(timers)) {
         clearTimeout(timer);
+      }
+      for (const key of Object.keys(activeRunIds)) {
+        delete activeRunIds[key];
       }
     };
   }, []);
@@ -247,6 +251,7 @@ export function App() {
                 void loadStatus(targetAppId);
               }
             } catch {
+              if (activeRunIdsRef.current[targetAppId] !== run.id) return;
               delete pollTimersRef.current[targetAppId];
               updateAppRun({ status: 'failed' });
             }

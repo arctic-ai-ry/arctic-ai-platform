@@ -70,9 +70,9 @@ const server = createServer(async (req, res) => {
     const message = err instanceof Error ? err.message : 'Unexpected server error.';
     if (!res.headersSent) {
       res.writeHead(500, { 'Content-Type': 'application/json' });
-    }
-    if (!res.writableEnded) {
       res.end(JSON.stringify({ error: message }));
+    } else if (!res.writableEnded) {
+      res.end();
     }
   }
 });
