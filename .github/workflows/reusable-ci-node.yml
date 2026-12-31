@@ -78,10 +78,24 @@ jobs:
         if: ${{ inputs.run-format-check }}
         run: npm run format:check --if-present
 
+      - name: Check out platform test guard script (downstream repos)
+        if: github.repository != 'arctic-ai-ry/arctic-ai-platform'
+        uses: actions/checkout@v7
+        with:
+          repository: arctic-ai-ry/arctic-ai-platform
+          ref: main
+          path: .platform-gates
+          sparse-checkout: scripts/check-test-guards.mjs
+          persist-credentials: false
+
       - name: Run test guards (no skipped/focused tests)
         run: |
           npm run test:gates --if-present
-          npm run check:gates --if-present
+          if node -e "const pkg = require('./package.json'); process.exit(pkg.scripts && pkg.scripts['check:gates'] ? 0 : 1);"; then
+            npm run check:gates
+          elif [ -f "${GITHUB_WORKSPACE}/.platform-gates/scripts/check-test-guards.mjs" ]; then
+            node "${GITHUB_WORKSPACE}/.platform-gates/scripts/check-test-guards.mjs" .
+          fi
 
       - name: Run deterministic tests ($0, no LLM_API_KEY)
         env:

@@ -45,7 +45,7 @@ describe('factory app inspector', () => {
     writeFileSync(join(goodApp, 'src', 'App.tsx'), 'export function App() { return <main />; }\n');
     writeFileSync(
       join(goodApp, 'src', 'tests', 'app.test.tsx'),
-      "import { it, expect } from 'vitest';\nit('works', () => expect(true).toBe(true));\n",
+      "// Never call it.skip() in spec tests\nimport { it, expect } from 'vitest';\nit('works', () => expect(true).toBe(true));\n",
     );
     writeFileSync(join(goodApp, '.github', 'workflows', 'ci.yml'), 'name: CI\n');
     writeFileSync(join(goodApp, '.env.example'), 'LLM_MODE=mock\n');

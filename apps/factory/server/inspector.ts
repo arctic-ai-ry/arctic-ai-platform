@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { scanContent } from '../../../scripts/check-test-guards.mjs';
 import { isValidAppSlug, resolveSafeAppDir } from './security.ts';
 
 export interface AppSummary {
@@ -56,8 +57,6 @@ export interface AppStageSnapshot {
   };
 }
 
-const SKIP_OR_ONLY_PATTERN =
-  /\b(?:it|test|describe)\.(?:skip|only)\b|\b(?:xit|xtest|xdescribe|fit|fdescribe)\s*\(/;
 const PLACEHOLDER_PATTERN = /<Project Name>|@github-handle|YYYY-MM-DD/;
 const REQUIRED_BUILD_SCRIPTS = ['typecheck', 'lint', 'format:check', 'test', 'build'];
 const IGNORED_DIRS = new Set(['arctic-ai-platform', 'node_modules']);
@@ -182,7 +181,7 @@ export async function inspectApp(appsRoot: string, appId: string): Promise<AppSt
   const testFiles = collectTestFiles(join(appDir, 'src'));
   const hasSkippedOrFocused = testFiles.some((file) => {
     const content = readTextIfExists(file);
-    return content !== null && SKIP_OR_ONLY_PATTERN.test(content);
+    return content !== null && scanContent(content, file).length > 0;
   });
 
   const scriptsObj =

@@ -29,6 +29,25 @@ describe('check-test-guards', () => {
     assert.equal(findings[8].line, 11);
   });
 
+  it('flags chained Vitest skip/only/todo/conditional modifiers and ctx.skip()', () => {
+    const sample = [
+      "it.skip.each([1, 2])('case %i', () => {});",
+      "test.only.each([1])('only %i', () => {});",
+      "test.skipIf(true)('cond skip', () => {});",
+      "test.runIf(false)('cond run', () => {});",
+      "describe.concurrent.skip('concurrent skip', () => {});",
+      "it.todo('unfinished test');",
+      "it('skips via context', (ctx) => { ctx.skip(); });",
+    ].join('\n');
+
+    const findings = scanContent(sample, 'vitest-forms.test.ts');
+    assert.equal(findings.length, 7);
+    assert.deepEqual(
+      findings.map((f) => f.line),
+      [1, 2, 3, 4, 5, 6, 7],
+    );
+  });
+
   it('ignores mentions inside comments and string literals', () => {
     const sample = [
       '// Do not use it.skip() or test.only() in spec tests',
