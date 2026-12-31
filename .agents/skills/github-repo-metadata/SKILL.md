@@ -11,8 +11,8 @@ description: >-
 # GitHub Repository Metadata
 
 Keep every `arctic-ai-ry` repository's GitHub **About** panel accurate so
-volunteers, reviewers (e.g., GitHub for Nonprofits), and partners immediately
-understand what the repo does.
+contributors, students, reviewers (e.g., GitHub for Nonprofits), and partners
+immediately understand what the repo does.
 
 ## Steps
 

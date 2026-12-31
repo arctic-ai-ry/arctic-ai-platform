@@ -1,5 +1,5 @@
 name: Project Idea
-description: Propose a new volunteer project or pilot for the Arctic AI Software Factory
+description: Propose a new project, course build, or pilot for the Arctic AI Software Factory
 title: '[Idea] '
 labels: ['idea']
 body:
@@ -21,7 +21,7 @@ body:
     id: owner
     attributes:
       label: Proposed Owner
-      description: GitHub handle of the volunteer championing this idea
+      description: GitHub handle of the person championing this idea
       placeholder: '@your-github-handle'
     validations:
       required: true

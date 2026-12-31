@@ -58,8 +58,8 @@ describe('factory app scaffolder', () => {
     const valid = validateScaffoldInput({
       slug: 'good-app',
       title: 'Good App',
-      goal: 'Help volunteers collaborate.',
-      owner: '@volunteer',
+      goal: 'Help teams and students collaborate.',
+      owner: '@contributor',
       tier: 'sandbox',
       locales: ['en', 'fi'],
       persistence: 'memory',
@@ -72,21 +72,21 @@ describe('factory app scaffolder', () => {
       slug: 'ai-notes',
       title: 'AI Notes',
       goal: 'Organize synthetic meeting notes.',
-      owner: '@volunteer',
+      owner: '@contributor',
       tier: 'sandbox',
       locales: ['en', 'fi'],
       persistence: 'memory',
       todayIso: '2026-12-31',
     });
     expect(spec).toContain('# SPEC: AI Notes');
-    expect(spec).toContain('@volunteer');
+    expect(spec).toContain('@contributor');
     expect(spec).not.toContain('<Project Name>');
 
     const yaml = renderProjectYaml({
       slug: 'ai-notes',
       title: 'AI Notes',
       goal: 'Organize synthetic meeting notes.',
-      owner: '@volunteer',
+      owner: '@contributor',
       tier: 'sandbox',
       locales: ['en', 'fi'],
       persistence: 'memory',
@@ -100,7 +100,7 @@ describe('factory app scaffolder', () => {
         slug: 'custom-app',
         title: 'Custom App',
         goal: 'Uses Azure storage.',
-        owner: '@volunteer',
+        owner: '@contributor',
         persistence: 'custom',
         customPersistence: '   ',
       }).ok,
@@ -110,7 +110,7 @@ describe('factory app scaffolder', () => {
       slug: 'custom-app',
       title: 'Custom App',
       goal: 'Uses Azure storage.',
-      owner: '@volunteer',
+      owner: '@contributor',
       tier: 'sandbox',
       locales: ['en', 'fi'],
       persistence: 'custom',
@@ -125,7 +125,7 @@ describe('factory app scaffolder', () => {
       slug: 'new-pilot',
       title: 'New Pilot',
       goal: 'Test scaffolding from starter template.',
-      owner: '@volunteer',
+      owner: '@contributor',
       tier: 'sandbox',
       locales: ['en', 'fi'],
       persistence: 'memory',
@@ -153,7 +153,7 @@ describe('factory app scaffolder', () => {
         slug: 'new-pilot',
         title: 'Duplicate',
         goal: 'Should fail.',
-        owner: '@volunteer',
+        owner: '@contributor',
       }),
     ).rejects.toThrow(/already exists/i);
   });

@@ -74,7 +74,7 @@ export async function triggerAppAction(
 }
 
 /**
- * Builds a concise, stage-aware handoff prompt for a volunteer's BYOK coding agent.
+ * Builds a concise, stage-aware handoff prompt for a BYOK coding agent.
  */
 export function buildAgentHandoffPrompt(snapshot: AppStageSnapshot): string {
   if (!snapshot.stages.spec.ready) {

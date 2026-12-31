@@ -1,7 +1,7 @@
 # Security, GDPR & Agent Safety Policy
 
 > **1-Page "Secure by Default" Guideline** for Arctic AI Association (`Arctic AI ry`).
-> Applies to all volunteers, maintainers, AI coding agents, and repositories.
+> Applies to all members, students, contributors, maintainers, AI coding agents, and repositories.
 
 ## 1. GDPR & BYOS Data Boundary (Hard Rule)
 

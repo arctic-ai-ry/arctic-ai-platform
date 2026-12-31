@@ -4,10 +4,10 @@ A practical 1-page guide explaining how `arctic-ai-platform` and individual proj
 
 ## 1. Hybrid Repository Model
 
-| Repository                                                   | What Lives There                                                                                                                                                                                                                                       | Maintained By              |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------- |
-| **`arctic-ai-ry/arctic-ai-platform`**                        | Shared standards (`AGENTS.md`, `SECURITY.md`, `SPEC_TEMPLATE.md`), design tokens (`@arctic-ai-ry/tokens`), UI primitives (`@arctic-ai-ry/ui`), Storybook, reusable GitHub Actions (`workflow_call`), `.agents/skills/`, and the `starter-app` template | Platform team              |
-| **`arctic-ai-ry/<app-name>`** _(one repo per project/pilot)_ | App code, project-specific `SPEC.md`, `project.yaml`, tests, and a thin `.github/workflows/ci.yml` that calls central reusable workflows                                                                                                               | Project volunteer owner(s) |
+| Repository                                                   | What Lives There                                                                                                                                                                                                                                       | Maintained By    |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------- |
+| **`arctic-ai-ry/arctic-ai-platform`**                        | Shared standards (`AGENTS.md`, `SECURITY.md`, `SPEC_TEMPLATE.md`), design tokens (`@arctic-ai-ry/tokens`), UI primitives (`@arctic-ai-ry/ui`), Storybook, reusable GitHub Actions (`workflow_call`), `.agents/skills/`, and the `starter-app` template | Platform team    |
+| **`arctic-ai-ry/<app-name>`** _(one repo per project/pilot)_ | App code, project-specific `SPEC.md`, `project.yaml`, tests, and a thin `.github/workflows/ci.yml` that calls central reusable workflows                                                                                                               | Project owner(s) |
 
 **Why separate app repos?**
 

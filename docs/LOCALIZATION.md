@@ -6,7 +6,7 @@ Lightweight, zero-dependency localization convention for **Arctic AI Association
 
 - **UI locales:** English (`en`, default) and Finnish (`fi`).
 - **Code, commits, specs, and docs:** Keep identifiers, commit messages, `SPEC.md`, and platform documentation in **English** so tooling and contributors stay consistent.
-- **Additional locales:** Add a new BCP-47 locale tag only when an app's `SPEC.md` requires it and a volunteer commits to reviewing translations.
+- **Additional locales:** Add a new BCP-47 locale tag only when an app's `SPEC.md` requires it and a maintainer commits to reviewing translations.
 
 ## 2. Typed Dictionaries (Zero Dependencies)
 

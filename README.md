@@ -1,6 +1,6 @@
 # Arctic AI Platform (`arctic-ai-platform`)
 
-Foundation monorepo for **Arctic AI Association (`Arctic AI ry`)** — a lightweight, GitHub-native **Software Factory** enabling volunteer teams to design, prototype, and ship AI projects safely under BYOK/BYOS constraints with zero always-on cloud infrastructure.
+Foundation monorepo for **Arctic AI Association (`Arctic AI ry`)** — a lightweight, GitHub-native **Software Factory** enabling members, students, and contributors to design, prototype, and ship AI projects safely under BYOK/BYOS constraints with zero always-on cloud infrastructure.
 
 ## Software Factory Workflow
 
@@ -57,7 +57,7 @@ flowchart LR
 | [`docs/SPEC_TEMPLATE.md`](./docs/SPEC_TEMPLATE.md)         | Concise 1-page spec template for new projects and pilots.                                                                                                             |
 | [`docs/PROJECT_TIERS.md`](./docs/PROJECT_TIERS.md)         | `sandbox` vs. `published` governance tiers, `project.yaml` schema, and archiving policy.                                                                              |
 | [`docs/NONPROFIT_CREDITS.md`](./docs/NONPROFIT_CREDITS.md) | Tracker for GitHub, Microsoft, Google, and Finnish/OSS nonprofit programs.                                                                                            |
-| [`docs/GIT_WORKFLOW.md`](./docs/GIT_WORKFLOW.md)           | 1-page Git & Pull Request cheat sheet for volunteers.                                                                                                                 |
+| [`docs/GIT_WORKFLOW.md`](./docs/GIT_WORKFLOW.md)           | 1-page Git & Pull Request cheat sheet for contributors and students.                                                                                                  |
 | [`docs/LOCALIZATION.md`](./docs/LOCALIZATION.md)           | Lightweight `en` / `fi` localization convention (typed dictionaries, `Intl`, tests).                                                                                  |
 | [`apps/factory`](./apps/factory)                           | `@arctic-ai-ry/factory` — local-only (`127.0.0.1`) graphical Software Factory Control Panel (`npm start`).                                                            |
 | [`packages/tokens`](./packages/tokens)                     | `@arctic-ai-ry/tokens` — CSS/JSON tokens built on [`arcai-ai-design-system`](https://github.com/arctic-ai-ry/arcai-ai-design-system/tree/main/tokens) (light & dark). |
@@ -73,7 +73,7 @@ flowchart LR
 - **GitHub CLI (`gh`)** _(optional, recommended)_ — used for PR workflows, CI checks, and `.agents/skills/` (`github-pr`, `github-repo-metadata`).
 - **AI coding tool of your choice (BYOK / BYOS)** _(optional)_ — e.g., Antigravity, Claude Code, GitHub Copilot, Codex, or Cursor (all read `AGENTS.md` automatically).
 
-## Start a New Project (Volunteers)
+## Start a New Project
 
 **Fastest way (with an AI coding agent):** Ask your agent to run the [`new-app`](./.agents/skills/new-app/SKILL.md) skill — it guides you through scaffolding, drafting `SPEC.md` and `project.yaml`, verifying checks, and (with your approval) creating the GitHub repo.
 

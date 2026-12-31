@@ -60,7 +60,7 @@ function mockFetchRoutes() {
     if (url === '/api/apps' && method === 'POST') {
       return new Response(
         JSON.stringify({
-          app: { id: 'new-pilot', path: '/tmp/new-pilot', tier: 'sandbox', owner: '@volunteer' },
+          app: { id: 'new-pilot', path: '/tmp/new-pilot', tier: 'sandbox', owner: '@contributor' },
         }),
         { status: 201, headers: { 'Content-Type': 'application/json' } },
       );
@@ -117,7 +117,7 @@ describe('Factory Control Panel UI', () => {
     fireEvent.click(screen.getByRole('button', { name: /\+ New app/i }));
     fireEvent.change(screen.getByLabelText(/App slug/i), { target: { value: 'new-pilot' } });
     fireEvent.change(screen.getByLabelText(/Display title/i), { target: { value: 'New Pilot' } });
-    fireEvent.change(screen.getByLabelText(/Owner handle/i), { target: { value: '@volunteer' } });
+    fireEvent.change(screen.getByLabelText(/Owner handle/i), { target: { value: '@contributor' } });
     fireEvent.change(screen.getByLabelText(/Problem & goal/i), {
       target: { value: 'Test synthetic pilot.' },
     });

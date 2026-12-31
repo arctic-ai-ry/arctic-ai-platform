@@ -6,7 +6,7 @@
 
 ## 1. Problem & Goal
 
-Provide a **local-only** (`127.0.0.1`) graphical control panel for Arctic AI volunteers to scaffold new apps from `templates/starter-app`, inspect live 7-stage Software Factory readiness across local app folders, run allowlisted quality checks with streamed logs, and copy stage-aware prompts for their BYOK coding agent.
+Provide a **local-only** (`127.0.0.1`) graphical control panel for Arctic AI members, students, and contributors to scaffold new apps from `templates/starter-app`, inspect live 7-stage Software Factory readiness across local app folders, run allowlisted quality checks with streamed logs, and copy stage-aware prompts for their BYOK coding agent.
 
 ## 2. Non-Goals
 
