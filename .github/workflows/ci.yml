@@ -16,7 +16,7 @@ jobs:
   ci:
     uses: ./.github/workflows/reusable-ci-node.yml
     with:
-      node-version: '22'
+      node-version: '24'
 
   storybook:
     name: Storybook build (@arctic-ai-ry/ui)
@@ -24,11 +24,13 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
           cache: npm
           cache-dependency-path: package-lock.json
 
@@ -44,11 +46,13 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
           cache: npm
           cache-dependency-path: package-lock.json
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createActionRunner, type CommandExecutor } from '../../server/runner';
+import { buildSafeChildEnv, createActionRunner, type CommandExecutor } from '../../server/runner';
 
 describe('factory allowlisted action runner', () => {
   it('runs a single allowlisted action, streams output to subscribers, and records passed status', async () => {
@@ -48,5 +48,33 @@ describe('factory allowlisted action runner', () => {
     expect(() => runner.startRun('demo-pilot', '/tmp/demo-pilot', 'rm -rf /' as never)).toThrow(
       /not allowlisted/i,
     );
+  });
+
+  it('strips sensitive environment variables in buildSafeChildEnv and blocks concurrent runs per app', async () => {
+    const safeEnv = buildSafeChildEnv({
+      PATH: '/usr/bin',
+      GITHUB_TOKEN: 'ghp_secret',
+      AWS_SECRET_ACCESS_KEY: 'aws_secret',
+      LLM_API_KEY: 'sk-secret',
+    });
+    expect(safeEnv.PATH).toBe('/usr/bin');
+    expect(safeEnv.GITHUB_TOKEN).toBeUndefined();
+    expect(safeEnv.AWS_SECRET_ACCESS_KEY).toBeUndefined();
+    expect(safeEnv.LLM_API_KEY).toBe('');
+    expect(safeEnv.LLM_MODE).toBe('mock');
+
+    let releaseRun!: () => void;
+    const gate = new Promise<{ exitCode: number }>((resolve) => {
+      releaseRun = () => resolve({ exitCode: 0 });
+    });
+    const blockingExecutor: CommandExecutor = () => gate;
+
+    const runner = createActionRunner({ executor: blockingExecutor });
+    const first = runner.startRun('demo-pilot', '/tmp/demo-pilot', 'typecheck');
+    expect(() => runner.startRun('demo-pilot', '/tmp/demo-pilot', 'lint')).toThrow(
+      /already running/i,
+    );
+    releaseRun();
+    await runner.waitForRun(first.id);
   });
 });

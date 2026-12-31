@@ -10,6 +10,7 @@ import {
 import { scaffoldApp, type ScaffoldInput, type ScaffoldedApp } from './scaffold.ts';
 import {
   isAllowedAction,
+  isAllowedLocalHost,
   isAllowedLocalOrigin,
   isValidAppSlug,
   resolveSafeAppDir,
@@ -19,6 +20,7 @@ export interface FactoryApiRequest {
   method: string;
   path: string;
   origin?: string;
+  host?: string;
   body?: string;
 }
 
@@ -78,6 +80,13 @@ export function createFactoryHandler(options: FactoryHandlerOptions) {
   const runner = options.runner ?? createActionRunner({ executor: options.commandExecutor });
 
   async function handleFactoryRequest(req: FactoryApiRequest): Promise<FactoryApiResponse> {
+    if (req.host !== undefined && !isAllowedLocalHost(req.host)) {
+      return {
+        status: 403,
+        body: { error: 'Forbidden: non-local Host header.' },
+      };
+    }
+
     if (req.method !== 'GET' && req.method !== 'HEAD' && req.method !== 'OPTIONS') {
       if (!isAllowedLocalOrigin(req.origin)) {
         return {
@@ -175,8 +184,14 @@ export function createFactoryHandler(options: FactoryHandlerOptions) {
         };
       }
 
-      const run = runner.startRun(rawId, appDir, action);
-      return { status: 202, body: { run } };
+      try {
+        const run = runner.startRun(rawId, appDir, action);
+        return { status: 202, body: { run } };
+      } catch (err) {
+        const message = err instanceof Error ? err.message : 'Failed to start run.';
+        const status = /already running/i.test(message) ? 409 : 400;
+        return { status, body: { error: message } };
+      }
     }
 
     const runStatusMatch = parsedUrl.pathname.match(RUN_STATUS_ROUTE);

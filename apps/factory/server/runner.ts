@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { isAllowedAction, type FactoryAction } from './security.ts';
 
@@ -39,6 +39,58 @@ const ALL_SEQUENCE: readonly Exclude<FactoryAction, 'all'>[] = [
 ];
 
 const MAX_LOG_CHARS = 100_000;
+const MAX_STORED_RUNS = 50;
+const DEFAULT_RUN_TIMEOUT_MS = 5 * 60_000;
+
+const SAFE_CHILD_ENV_KEYS = [
+  'PATH',
+  'Path',
+  'PATHEXT',
+  'HOME',
+  'USERPROFILE',
+  'HOMEDRIVE',
+  'HOMEPATH',
+  'APPDATA',
+  'LOCALAPPDATA',
+  'TEMP',
+  'TMP',
+  'SystemRoot',
+  'ComSpec',
+  'CI',
+  'NODE_ENV',
+] as const;
+
+/**
+ * Builds a minimal child process environment so local developer secrets
+ * (such as `GITHUB_TOKEN`, `NPM_TOKEN`, or cloud credentials) are not leaked to child scripts.
+ */
+export function buildSafeChildEnv(
+  sourceEnv: Record<string, string | undefined> = process.env,
+): Record<string, string> {
+  const env: Record<string, string> = {};
+  for (const key of SAFE_CHILD_ENV_KEYS) {
+    const val = sourceEnv[key];
+    if (val !== undefined) {
+      env[key] = val;
+    }
+  }
+  env.LLM_API_KEY = '';
+  env.LLM_MODE = 'mock';
+  return env;
+}
+
+function killProcessTree(pid: number | undefined) {
+  if (!pid) return;
+  if (process.platform === 'win32') {
+    spawnSync('taskkill', ['/T', '/F', '/PID', String(pid)], { stdio: 'ignore', shell: false });
+  } else {
+    try {
+      process.kill(pid, 'SIGTERM');
+    } catch {
+      // Process already exited.
+    }
+  }
+}
 
 function defaultNpmExecutor(
   cwd: string,
@@ -53,17 +105,24 @@ function defaultNpmExecutor(
     const child = spawn(command, spawnArgs, {
       cwd,
       shell: false,
-      env: { ...process.env, LLM_API_KEY: '', LLM_MODE: 'mock' },
+      env: buildSafeChildEnv(process.env),
       stdio: ['ignore', 'pipe', 'pipe'],
     });
+
+    const timer = setTimeout(() => {
+      onOutput(`\nRun timed out after ${DEFAULT_RUN_TIMEOUT_MS / 1000}s.\n`);
+      killProcessTree(child.pid);
+    }, DEFAULT_RUN_TIMEOUT_MS);
 
     child.stdout?.on('data', (buf: Buffer) => onOutput(buf.toString('utf8')));
     child.stderr?.on('data', (buf: Buffer) => onOutput(buf.toString('utf8')));
     child.once('error', (err) => {
+      clearTimeout(timer);
       onOutput(`${err.message}\n`);
       resolve({ exitCode: 1 });
     });
     child.once('close', (code) => {
+      clearTimeout(timer);
       resolve({ exitCode: code ?? 1 });
     });
   });
@@ -81,6 +140,19 @@ export function createActionRunner(options: ActionRunnerOptions = {}) {
   const runs = new Map<string, ActionRunRecord>();
   const promises = new Map<string, Promise<ActionRunRecord>>();
   const listeners = new Map<string, Set<(event: RunStreamEvent) => void>>();
+  const activeRunByApp = new Map<string, string>();
+
+  function pruneOldRuns() {
+    if (runs.size <= MAX_STORED_RUNS) return;
+    for (const [runId, rec] of runs) {
+      if (runs.size <= MAX_STORED_RUNS) break;
+      if (rec.status !== 'running') {
+        runs.delete(runId);
+        promises.delete(runId);
+        listeners.delete(runId);
+      }
+    }
+  }
 
   function emit(runId: string, event: RunStreamEvent) {
     const subs = listeners.get(runId);
@@ -94,8 +166,13 @@ export function createActionRunner(options: ActionRunnerOptions = {}) {
     if (!isAllowedAction(action)) {
       throw new Error(`Action "${String(action)}" is not allowlisted.`);
     }
+    if (activeRunByApp.has(appId)) {
+      throw new Error(`A check run is already running for "${appId}". Wait for it to finish.`);
+    }
 
+    pruneOldRuns();
     const id = `run-${randomUUID()}`;
+    activeRunByApp.set(appId, id);
     const startedMs = Date.now();
     const record: ActionRunRecord = {
       id,
@@ -133,6 +210,7 @@ export function createActionRunner(options: ActionRunnerOptions = {}) {
       }
 
       const finishedMs = Date.now();
+      activeRunByApp.delete(appId);
       record.exitCode = exitCode;
       record.status = exitCode === 0 ? 'passed' : 'failed';
       record.finishedAt = new Date(finishedMs).toISOString();
@@ -143,6 +221,7 @@ export function createActionRunner(options: ActionRunnerOptions = {}) {
         exitCode,
         durationMs: record.durationMs,
       });
+      listeners.delete(id);
       return record;
     })();
 

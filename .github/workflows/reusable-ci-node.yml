@@ -7,7 +7,7 @@ on:
         description: Node.js version to use
         required: false
         type: string
-        default: '22'
+        default: '24'
       working-directory:
         description: Directory containing package.json
         required: false
@@ -32,6 +32,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Check for package-lock.json
         id: lockfile
