@@ -9,7 +9,7 @@ export const fi = {
   title: 'Arctic AI -ohjelmistotehdas',
   subtitle:
     'Paikallinen hallintapaneeli (127.0.0.1) — luo, tarkista, aja testit ja jatka BYOK-agentilla.',
-  refreshApps: 'Päivitä sovellukset',
+  refreshApps: 'Päivitä lista',
   newAppButton: '+ Uusi sovellus',
   closeWizard: 'Takaisin näkymään',
   localAppsHeading: 'Paikalliset sovellukset',

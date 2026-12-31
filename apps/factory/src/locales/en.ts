@@ -6,7 +6,7 @@ export const en = {
   title: 'Arctic AI Software Factory',
   subtitle:
     'Local control panel (127.0.0.1) — scaffold, inspect, run checks, and hand off to your BYOK agent.',
-  refreshApps: 'Refresh apps',
+  refreshApps: 'Refresh list',
   newAppButton: '+ New app',
   closeWizard: 'Back to workspace',
   localAppsHeading: 'Local apps',
