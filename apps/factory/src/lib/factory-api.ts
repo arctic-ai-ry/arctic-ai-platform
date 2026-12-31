@@ -11,6 +11,7 @@ export interface CreateAppPayload {
   tier: ProjectTier;
   locales: Array<'en' | 'fi'>;
   persistence: PersistenceOption;
+  customPersistence?: string;
 }
 
 async function parseJsonOrThrow<T>(response: Response): Promise<T> {

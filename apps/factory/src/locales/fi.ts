@@ -49,6 +49,8 @@ export const fi = {
   goalPlaceholder: 'Kuvaa 1–2 lauseella mitä sovellus ratkaisee...',
   tierLabel: 'Taso',
   persistenceLabel: 'Tallennus',
+  customPersistenceLabel: 'Oma tallennusratkaisu',
+  customPersistencePlaceholder: 'esim. JSON-tiedosto, Azure Table Storage (EU), SharePoint-lista',
   scaffoldButton: 'Luo paikallisesti',
   scaffolding: 'Luodaan…',
   scaffoldSuccessTitle: 'Sovellus luotu paikallisesti',

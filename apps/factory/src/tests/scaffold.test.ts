@@ -94,6 +94,30 @@ describe('factory app scaffolder', () => {
     });
     expect(yaml).toContain('name: ai-notes');
     expect(yaml).toContain('review_date: 2027-06-30');
+
+    expect(
+      validateScaffoldInput({
+        slug: 'custom-app',
+        title: 'Custom App',
+        goal: 'Uses Azure storage.',
+        owner: '@volunteer',
+        persistence: 'custom',
+        customPersistence: '   ',
+      }).ok,
+    ).toBe(false);
+
+    const customSpec = renderSpecMarkdown({
+      slug: 'custom-app',
+      title: 'Custom App',
+      goal: 'Uses Azure storage.',
+      owner: '@volunteer',
+      tier: 'sandbox',
+      locales: ['en', 'fi'],
+      persistence: 'custom',
+      customPersistence: 'Azure Table Storage (EU)',
+      todayIso: '2026-12-31',
+    });
+    expect(customSpec).toContain('custom backend: Azure Table Storage (EU)');
   });
 
   it('scaffolds a new app skipping node_modules and refuses to overwrite an existing folder', async () => {

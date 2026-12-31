@@ -44,6 +44,8 @@ export const en = {
   goalPlaceholder: 'Describe what this app solves in 1–2 sentences...',
   tierLabel: 'Tier',
   persistenceLabel: 'Persistence',
+  customPersistenceLabel: 'Custom persistence details',
+  customPersistencePlaceholder: 'e.g. JSON file store, Azure Table Storage (EU), SharePoint list',
   scaffoldButton: 'Scaffold locally',
   scaffolding: 'Scaffolding…',
   scaffoldSuccessTitle: 'App scaffolded locally',

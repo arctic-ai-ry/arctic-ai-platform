@@ -53,6 +53,7 @@ export function App() {
   const [goal, setGoal] = useState('');
   const [tier, setTier] = useState<ProjectTier>('sandbox');
   const [persistence, setPersistence] = useState<PersistenceOption>('memory');
+  const [customPersistence, setCustomPersistence] = useState('');
   const [wizardError, setWizardError] = useState<string | null>(null);
   const [wizardSuccessId, setWizardSuccessId] = useState<string | null>(null);
   const [isScaffolding, setIsScaffolding] = useState(false);
@@ -188,11 +189,13 @@ export function App() {
         tier,
         locales: ['en', 'fi'],
         persistence,
+        ...(persistence === 'custom' ? { customPersistence } : {}),
       });
       setWizardSuccessId(created.id);
       setSlug('');
       setAppTitle('');
       setGoal('');
+      setCustomPersistence('');
       await loadApps();
       setSelectedAppId(created.id);
     } catch (err) {
@@ -396,8 +399,24 @@ export function App() {
                 <option value="memory">In-memory (mock / sandbox)</option>
                 <option value="google-calendar">Google Calendar (two-calendar workflow)</option>
                 <option value="sqlite-postgres">SQLite / D1 / EU Postgres</option>
+                <option value="custom">Custom…</option>
               </select>
             </label>
+
+            {persistence === 'custom' && (
+              <label className="flex flex-col gap-1 text-sm font-semibold sm:col-span-2">
+                {t.customPersistenceLabel}
+                <input
+                  id="wizard-custom-persistence"
+                  name="customPersistence"
+                  type="text"
+                  className={INPUT_CLASS}
+                  value={customPersistence}
+                  onChange={(e) => setCustomPersistence(e.target.value)}
+                  placeholder={t.customPersistencePlaceholder}
+                />
+              </label>
+            )}
 
             <label className="flex flex-col gap-1 text-sm font-semibold sm:col-span-2">
               {t.goalLabel}
