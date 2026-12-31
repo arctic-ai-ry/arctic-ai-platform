@@ -226,15 +226,15 @@ export function App() {
           label: `1–2. ${t.stageSpec}`,
           ready: snapshot.stages.spec.ready,
           detail: snapshot.stages.spec.hasPlaceholders
-            ? 'SPEC.md has placeholders'
-            : `SPEC.md · project.yaml`,
+            ? t.detailPlaceholders
+            : 'SPEC.md · project.yaml',
         },
         {
           key: 'proto',
           label: `3. ${t.stageProto}`,
           ready: snapshot.stages.proto.ready,
           detail: snapshot.stages.proto.isStarterTemplate
-            ? 'Starter template untouched'
+            ? t.detailStarterUntouched
             : '@arctic-ai-ry/tokens + ui',
         },
         {
@@ -242,9 +242,9 @@ export function App() {
           label: `4. ${t.stageTests}`,
           ready: snapshot.stages.tests.ready,
           detail: snapshot.stages.proto.isStarterTemplate
-            ? `${snapshot.stages.tests.testFileCount} starter test(s) — add feature tests`
-            : `${snapshot.stages.tests.testFileCount} test file(s)${
-                snapshot.stages.tests.hasSkippedOrFocused ? ' · skipped!' : ''
+            ? `${snapshot.stages.tests.testFileCount} ${t.detailStarterTestsSuffix}`
+            : `${snapshot.stages.tests.testFileCount} ${t.detailTestFilesSuffix}${
+                snapshot.stages.tests.hasSkippedOrFocused ? ` · ${t.detailSkipped}` : ''
               }`,
         },
         {
@@ -252,24 +252,24 @@ export function App() {
           label: `5. ${t.stageBuild}`,
           ready: snapshot.stages.build.ready,
           detail: snapshot.stages.build.hasNodeModules
-            ? `${snapshot.stages.build.scripts.length} npm scripts`
-            : 'Run npm install first',
+            ? `${snapshot.stages.build.scripts.length} ${t.detailNpmScriptsSuffix}`
+            : t.detailRunNpmInstall,
         },
         {
           key: 'review',
           label: `6. ${t.stageReview}`,
           ready: snapshot.stages.reviewCi.ready,
           detail: !snapshot.stages.reviewCi.hasGit
-            ? 'Run git init first'
+            ? t.detailRunGitInit
             : snapshot.stages.reviewCi.hasCiWorkflow
-              ? 'git + ci.yml present'
-              : 'missing ci.yml',
+              ? t.detailGitAndCi
+              : t.detailMissingCi,
         },
         {
           key: 'publish',
           label: `7. ${t.stagePublish}`,
           ready: snapshot.stages.publish.ready,
-          detail: `${snapshot.stages.publish.tier} · review ${snapshot.stages.publish.reviewDate ?? 'unset'}`,
+          detail: `${snapshot.stages.publish.tier} · ${t.detailReviewPrefix} ${snapshot.stages.publish.reviewDate ?? t.detailUnset}`,
         },
       ]
     : [];
@@ -327,7 +327,7 @@ export function App() {
       {wizardSuccessId && !showWizard && (
         <StatusBanner tone="success" title={t.scaffoldSuccessTitle}>
           <p className="m-0">
-            Created <code>{wizardSuccessId}</code>. {t.gitNextStep}
+            {t.scaffoldCreatedPrefix} <code>{wizardSuccessId}</code>. {t.gitNextStep}
           </p>
           <pre className="mt-2 mb-0 overflow-x-auto border border-border bg-surface-muted p-2 font-mono text-xs">
             {`cd ../${wizardSuccessId}\nnpm install\ngit init -b main && git add -A && git commit -m "feat: initialize from starter-app"`}
@@ -421,10 +421,10 @@ export function App() {
                 value={persistence}
                 onChange={(e) => setPersistence(e.target.value as PersistenceOption)}
               >
-                <option value="memory">In-memory (mock / sandbox)</option>
-                <option value="google-calendar">Google Calendar (two-calendar workflow)</option>
-                <option value="sqlite-postgres">SQLite / D1 / EU Postgres</option>
-                <option value="custom">Custom…</option>
+                <option value="memory">{t.persistenceMemory}</option>
+                <option value="google-calendar">{t.persistenceGoogleCalendar}</option>
+                <option value="sqlite-postgres">{t.persistenceSqlitePostgres}</option>
+                <option value="custom">{t.persistenceCustom}</option>
               </select>
             </label>
 
@@ -512,7 +512,9 @@ export function App() {
                 subtitle={snapshot.description || snapshot.path}
                 headerAside={
                   <div className="flex flex-wrap gap-2">
-                    <Badge tone="info">tier: {snapshot.tier}</Badge>
+                    <Badge tone="info">
+                      {t.tierPrefix} {snapshot.tier}
+                    </Badge>
                     <Badge tone="neutral">{snapshot.owner}</Badge>
                   </div>
                 }
