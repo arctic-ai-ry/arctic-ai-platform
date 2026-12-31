@@ -134,4 +134,14 @@ describe('createFactoryHandler (Phase 1 API)', () => {
     const missingRun = await handler({ method: 'GET', path: '/api/runs/does-not-exist' });
     expect(missingRun.status).toBe(404);
   });
+
+  it('returns 400 instead of throwing URIError for malformed percent-encoding', async () => {
+    const handler = createFactoryHandler({ appsRoot: rootDir });
+
+    const badStatus = await handler({ method: 'GET', path: '/api/apps/%E0%A4%A/status' });
+    expect(badStatus.status).toBe(400);
+
+    const badRun = await handler({ method: 'GET', path: '/api/runs/%E0%A4%A' });
+    expect(badRun.status).toBe(400);
+  });
 });

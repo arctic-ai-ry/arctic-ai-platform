@@ -57,6 +57,9 @@ const server = createServer(async (req, res) => {
     method: req.method ?? 'GET',
     path: url.pathname,
     body,
+    contentType: typeof req.headers['content-type'] === 'string' ? req.headers['content-type'] : '',
+    origin: typeof req.headers.origin === 'string' ? req.headers.origin : undefined,
+    host: typeof req.headers.host === 'string' ? req.headers.host : undefined,
   });
 
   res.writeHead(response.status, { 'Content-Type': 'application/json' });

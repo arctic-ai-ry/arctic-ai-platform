@@ -29,6 +29,9 @@ describe('factory app scaffolder', () => {
     );
     writeFileSync(join(templateDir, 'src', 'App.tsx'), 'export function App() { return null; }\n');
     writeFileSync(join(templateDir, 'node_modules', 'ignored-pkg', 'index.js'), '');
+    writeFileSync(join(templateDir, '.env'), 'LLM_API_KEY=sk-synthetic-do-not-copy\n');
+    writeFileSync(join(templateDir, '.env.local'), 'LLM_API_KEY=sk-synthetic-local\n');
+    writeFileSync(join(templateDir, '.env.example'), 'LLM_MODE=mock\n');
   });
 
   afterAll(() => {
@@ -135,6 +138,9 @@ describe('factory app scaffolder', () => {
     expect(created.id).toBe('new-pilot');
     expect(existsSync(join(appDir, 'src', 'App.tsx'))).toBe(true);
     expect(existsSync(join(appDir, 'node_modules'))).toBe(false);
+    expect(existsSync(join(appDir, '.env'))).toBe(false);
+    expect(existsSync(join(appDir, '.env.local'))).toBe(false);
+    expect(existsSync(join(appDir, '.env.example'))).toBe(true);
 
     const pkg = JSON.parse(readFileSync(join(appDir, 'package.json'), 'utf8')) as {
       name: string;

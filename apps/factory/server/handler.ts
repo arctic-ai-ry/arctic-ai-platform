@@ -44,6 +44,14 @@ const APP_STATUS_ROUTE = /^\/api\/apps\/([^/]+)\/status$/;
 const APP_RUN_ROUTE = /^\/api\/apps\/([^/]+)\/run$/;
 const RUN_STATUS_ROUTE = /^\/api\/runs\/([^/]+)$/;
 
+function safeDecodeParam(raw: string | undefined): string | null {
+  try {
+    return decodeURIComponent(raw ?? '');
+  } catch {
+    return null;
+  }
+}
+
 function parseJsonBody(
   rawBody: string | undefined,
 ): { ok: true; data: unknown } | { ok: false; status: number; error: string } {
@@ -118,8 +126,8 @@ export function createFactoryHandler(options: FactoryHandlerOptions) {
         return { status: 405, body: { error: 'Method not allowed. Use GET.' } };
       }
 
-      const rawId = decodeURIComponent(statusMatch[1] ?? '');
-      if (!isValidAppSlug(rawId)) {
+      const rawId = safeDecodeParam(statusMatch[1]);
+      if (rawId === null || !isValidAppSlug(rawId)) {
         return {
           status: 400,
           body: { error: 'Invalid app slug. Use lowercase letters, digits, and hyphens.' },
@@ -141,8 +149,8 @@ export function createFactoryHandler(options: FactoryHandlerOptions) {
         return { status: 405, body: { error: 'Method not allowed. Use POST.' } };
       }
 
-      const rawId = decodeURIComponent(runMatch[1] ?? '');
-      if (!isValidAppSlug(rawId)) {
+      const rawId = safeDecodeParam(runMatch[1]);
+      if (rawId === null || !isValidAppSlug(rawId)) {
         return { status: 400, body: { error: 'Invalid app slug.' } };
       }
 
@@ -176,7 +184,10 @@ export function createFactoryHandler(options: FactoryHandlerOptions) {
       if (req.method !== 'GET') {
         return { status: 405, body: { error: 'Method not allowed. Use GET.' } };
       }
-      const runId = decodeURIComponent(runStatusMatch[1] ?? '');
+      const runId = safeDecodeParam(runStatusMatch[1]);
+      if (runId === null) {
+        return { status: 400, body: { error: 'Invalid run identifier.' } };
+      }
       const run = runner.getRun(runId);
       if (!run) {
         return { status: 404, body: { error: 'Run not found.' } };

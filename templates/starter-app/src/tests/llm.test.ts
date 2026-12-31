@@ -132,6 +132,7 @@ describe('generateText', () => {
     expect(create).toHaveBeenCalledWith({
       model: 'contract-model',
       messages: [{ role: 'user', content: 'Check contract' }],
+      max_tokens: 1024,
     });
     expect(result).toEqual({
       text: 'Synthetic completion result',
