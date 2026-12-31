@@ -283,14 +283,6 @@ export function App() {
             <p className="mt-1 mb-0 text-sm text-text-muted">{t.subtitle}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Button
-              type="button"
-              size="sm"
-              variant={showWizard ? 'secondary' : 'primary'}
-              onClick={() => setShowWizard((prev) => !prev)}
-            >
-              {showWizard ? t.closeWizard : t.newAppButton}
-            </Button>
             <div
               className="inline-flex border border-border bg-surface-muted"
               role="group"
@@ -344,7 +336,20 @@ export function App() {
       )}
 
       {showWizard ? (
-        <Card title={t.wizardTitle} subtitle={t.wizardSubtitle}>
+        <Card
+          title={t.wizardTitle}
+          subtitle={t.wizardSubtitle}
+          headerAside={
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              onClick={() => setShowWizard(false)}
+            >
+              {t.closeWizard}
+            </Button>
+          }
+        >
           {wizardError && (
             <div className="mb-4">
               <StatusBanner tone="danger" title="Error">
@@ -490,9 +495,12 @@ export function App() {
                 })}
               </div>
             )}
-            <div className="pb-1.5">
+            <div className="flex flex-wrap gap-2 pb-1.5">
               <Button type="button" size="sm" variant="secondary" onClick={() => void loadApps()}>
                 {t.refreshApps}
+              </Button>
+              <Button type="button" size="sm" onClick={() => setShowWizard(true)}>
+                {t.newAppButton}
               </Button>
             </div>
           </div>
