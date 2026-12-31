@@ -128,7 +128,7 @@ const COPY = {
   en: {
     title: 'Arctic AI Software Factory',
     subtitle: 'Platform status, 7-stage workflow, and live @arctic-ai-ry/ui components.',
-    bannerTitle: 'Stage 3 Grounded AI Agent · Zero-Cost CI',
+    bannerTitle: 'Stage 3 Grounded AI Agent · Mock-Mode CI',
     bannerBody:
       'Human-in-the-loop workflow powered by AGENTS.md, SPEC.md, reusable GitHub Actions, and synthetic mock tests. Apps scaffold at Stage 1 (LLM) by default.',
     statusHeading: 'Platform & Pilot Status',
@@ -140,19 +140,21 @@ const COPY = {
     openDocs: 'Open reference doc',
     uiHeading: 'UI Components Included',
     uiSubtitle: 'Browse live stories in the left sidebar under Primitives.',
+    factoryTitle: 'Local Factory Control Panel',
+    factorySubtitle: 'apps/factory · single-command `npm start` on 127.0.0.1',
     pilotTitle: 'Pilot #1: event-calendar',
     pilotSubtitle: 'Standalone repo · Google Calendar EventStore · en / fi',
     pkgTitle: 'Published Packages',
-    pkgSubtitle: 'npmjs.org via OIDC Trusted Publishing (zero NPM_TOKEN)',
+    pkgSubtitle: 'npmjs.org via OIDC Trusted Publishing (no NPM_TOKEN)',
     creditsTitle: 'Nonprofit Programs',
     creditsSubtitle: 'Tracked in docs/NONPROFIT_CREDITS.md',
     ciTitle: 'CI & Quality Gates',
-    ciSubtitle: 'Zero-cost PR checks running in mock mode',
+    ciSubtitle: 'Automated PR checks running in mock mode (no API keys)',
   },
   fi: {
     title: 'Arctic AI -ohjelmistotehdas',
     subtitle: 'Alustan tila, 7-vaiheinen työnkulku ja live @arctic-ai-ry/ui -komponentit.',
-    bannerTitle: 'Taso 3: kontekstiohjattu AI-agentti · Maksuton CI',
+    bannerTitle: 'Taso 3: kontekstiohjattu AI-agentti · Mock-tilan CI',
     bannerBody:
       'Ihmisen ohjaama työnkulku (AGENTS.md, SPEC.md, uudelleenkäytettävät GitHub Actions -putket ja synteettiset testit). Sovellukset alkavat oletuksena tasolta 1 (LLM).',
     statusHeading: 'Alustan ja pilottien tila',
@@ -164,6 +166,8 @@ const COPY = {
     openDocs: 'Avaa ohjedokumentti',
     uiHeading: 'Sisältyvät UI-komponentit',
     uiSubtitle: 'Selaa live-esimerkkejä vasemman sivupalkin kohdasta Primitives.',
+    factoryTitle: 'Paikallinen tehdas-hallintapaneeli',
+    factorySubtitle: 'apps/factory · yksi komento `npm start` osoitteessa 127.0.0.1',
     pilotTitle: 'Pilotti #1: event-calendar',
     pilotSubtitle: 'Oma repo · Google Calendar EventStore · en / fi',
     pkgTitle: 'Julkaistut paketit',
@@ -171,7 +175,7 @@ const COPY = {
     creditsTitle: 'Yhdistys- ja pilviohjelmat',
     creditsSubtitle: 'Seuranta tiedostossa docs/NONPROFIT_CREDITS.md',
     ciTitle: 'CI ja laatuportit',
-    ciSubtitle: 'Maksuttomat PR-tarkistukset mock-tilassa',
+    ciSubtitle: 'Automaattiset PR-tarkistukset mock-tilassa (ei API-avaimia)',
   },
 } as const;
 
@@ -193,25 +197,35 @@ function FactoryOverviewPage() {
             <h1 className="arcai-title m-0 text-[clamp(1.75rem,3vw,2.5rem)]">{t.title}</h1>
             <p className="mt-1 mb-0 text-sm text-text-muted">{t.subtitle}</p>
           </div>
-          <div className="flex gap-1" role="group" aria-label="Language">
-            <Button
+          <div
+            className="inline-flex border border-border bg-surface-muted"
+            role="group"
+            aria-label="Language"
+          >
+            <button
               type="button"
-              size="sm"
-              variant={locale === 'en' ? 'primary' : 'secondary'}
               aria-pressed={locale === 'en'}
               onClick={() => setLocale('en')}
+              className={`cursor-pointer px-2.5 py-1 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${
+                locale === 'en'
+                  ? 'bg-primary text-primary-fg'
+                  : 'bg-transparent text-text-muted hover:text-text'
+              }`}
             >
               EN
-            </Button>
-            <Button
+            </button>
+            <button
               type="button"
-              size="sm"
-              variant={locale === 'fi' ? 'primary' : 'secondary'}
               aria-pressed={locale === 'fi'}
               onClick={() => setLocale('fi')}
+              className={`cursor-pointer border-l border-border px-2.5 py-1 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${
+                locale === 'fi'
+                  ? 'bg-primary text-primary-fg'
+                  : 'bg-transparent text-text-muted hover:text-text'
+              }`}
             >
               FI
-            </Button>
+            </button>
           </div>
         </div>
         <div className="arcai-gradient-line" aria-hidden="true" />
@@ -222,6 +236,18 @@ function FactoryOverviewPage() {
           {t.statusHeading}
         </h2>
         <div className="grid gap-4 md:grid-cols-2">
+          <Card
+            title={t.factoryTitle}
+            subtitle={t.factorySubtitle}
+            headerAside={<Badge tone="success">live local</Badge>}
+          >
+            <div className="flex flex-wrap gap-2">
+              <Badge tone="info">scaffold · inspect · run</Badge>
+              <Badge tone="neutral">en / fi</Badge>
+              <Badge tone="neutral">22 tests</Badge>
+            </div>
+          </Card>
+
           <Card
             title={t.pilotTitle}
             subtitle={t.pilotSubtitle}
@@ -256,7 +282,7 @@ function FactoryOverviewPage() {
           <Card
             title={t.ciTitle}
             subtitle={t.ciSubtitle}
-            headerAside={<Badge tone="success">$0 PR CI</Badge>}
+            headerAside={<Badge tone="success">Mock mode</Badge>}
           >
             <div className="flex flex-wrap gap-2">
               <Badge tone="neutral">gitleaks</Badge>
