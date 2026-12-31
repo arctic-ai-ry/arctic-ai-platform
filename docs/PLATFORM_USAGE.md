@@ -39,7 +39,7 @@ flowchart LR
 > **Shortcut:** Ask your AI coding agent to use the [`new-app`](../.agents/skills/new-app/SKILL.md) skill to walk through steps 2–4 interactively (with confirmation before creating the GitHub repo).
 
 1. **Log the idea:** Open a [Project Idea issue](https://github.com/arctic-ai-ry/arctic-ai-platform/issues/new?template=project-idea.yml) in `arctic-ai-platform`.
-2. **Scaffold into a new folder:**
+2. **Create the project in a new folder:**
    ```bash
    npx degit arctic-ai-ry/arctic-ai-platform/templates/starter-app my-pilot
    cd my-pilot

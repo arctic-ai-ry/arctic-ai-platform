@@ -63,7 +63,7 @@ To test against a real OpenAI-compatible endpoint without exposing keys to the b
 
 ## New Repo Setup Checklist
 
-When scaffolding a new project from this template:
+When creating a new project from this template:
 
 - [ ] Fill in `SPEC.md` and update `project.yaml` (`name`, `owner`, `review_date`).
 - [ ] Run `npm install` and commit `package-lock.json` so CI uses deterministic `npm ci`.
