@@ -122,9 +122,9 @@ describe('Factory Control Panel UI', () => {
       target: { value: 'Test synthetic pilot.' },
     });
 
-    fireEvent.click(screen.getByRole('button', { name: /Scaffold locally/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Create app locally/i }));
 
-    expect(await screen.findByText(/App scaffolded locally/i)).toBeInTheDocument();
+    expect(await screen.findByText(/App created locally/i)).toBeInTheDocument();
     expect(screen.getByTestId('app-list')).toBeInTheDocument();
     expect(fetchSpy).toHaveBeenCalledWith('/api/apps', expect.objectContaining({ method: 'POST' }));
   });

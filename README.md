@@ -20,7 +20,7 @@ flowchart LR
   end
 
   subgraph Agent["AI Agent Skills (AGENTS.md + SPEC.md)"]
-    Scaffold["new-app<br/>(scaffold repo)"]
+    Create["new-app<br/>(create repo)"]
     Proto["3. Design / Proto<br/>(tokens + ui)"]
     Tests["4. Tests First<br/>(spec-tdd Red)"]
     Impl["5. Build<br/>(spec-tdd Green)"]
@@ -35,7 +35,7 @@ flowchart LR
   end
 
   Idea --> Spec
-  Spec --> Scaffold --> Proto --> Tests --> Impl --> QA --> Review
+  Spec --> Create --> Proto --> Tests --> Impl --> QA --> Review
   Impl --> Gates --> Checks --> Review
   Review --> Merge --> Pub
 
@@ -75,12 +75,12 @@ flowchart LR
 
 ## Start a New Project
 
-**Fastest way (with an AI coding agent):** Ask your agent to run the [`new-app`](./.agents/skills/new-app/SKILL.md) skill — it guides you through scaffolding, drafting `SPEC.md` and `project.yaml`, verifying checks, and (with your approval) creating the GitHub repo.
+**Fastest way (with an AI coding agent):** Ask your agent to run the [`new-app`](./.agents/skills/new-app/SKILL.md) skill — it guides you through creating the project folder, drafting `SPEC.md` and `project.yaml`, verifying checks, and (with your approval) creating the GitHub repo.
 
 **Manual flow:**
 
 1. Open a [Project Idea issue](https://github.com/arctic-ai-ry/arctic-ai-platform/issues/new?template=project-idea.yml) to place it on the Software Factory board.
-2. Scaffold a new standalone repo from `templates/starter-app` in one command:
+2. Create a new standalone repo from `templates/starter-app` in one command:
 
 ```bash
 npx degit arctic-ai-ry/arctic-ai-platform/templates/starter-app my-pilot
