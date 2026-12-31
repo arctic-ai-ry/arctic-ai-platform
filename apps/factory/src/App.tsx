@@ -459,19 +459,12 @@ export function App() {
         </Card>
       ) : (
         <>
-          <Card
-            title={t.localAppsHeading}
-            headerAside={
-              <Button type="button" size="sm" variant="secondary" onClick={() => void loadApps()}>
-                {t.refreshApps}
-              </Button>
-            }
-          >
+          <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border">
             {apps.length === 0 ? (
-              <p className="m-0 text-sm text-text-muted">{t.noAppsFound}</p>
+              <p className="m-0 pb-2 text-sm text-text-muted">{t.noAppsFound}</p>
             ) : (
               <div
-                className="flex flex-wrap gap-1 border-b border-border"
+                className="flex flex-wrap gap-1"
                 role="tablist"
                 aria-label={t.localAppsHeading}
                 data-testid="app-list"
@@ -497,7 +490,12 @@ export function App() {
                 })}
               </div>
             )}
-          </Card>
+            <div className="pb-1.5">
+              <Button type="button" size="sm" variant="secondary" onClick={() => void loadApps()}>
+                {t.refreshApps}
+              </Button>
+            </div>
+          </div>
 
           {snapshot && (
             <>
