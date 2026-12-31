@@ -5,6 +5,7 @@
   "description": "Arctic AI Association platform foundation: design tokens, UI primitives, starter template, governance docs, and reusable GitHub workflows.",
   "license": "MIT",
   "workspaces": [
+    "apps/*",
     "packages/*",
     "templates/starter-app"
   ],

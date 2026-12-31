@@ -1,0 +1,14 @@
+{
+  "name": "@arctic-ai-ry/factory",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local-only Arctic AI Software Factory Control Panel (127.0.0.1).",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev:api": "node server/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  }
+}
