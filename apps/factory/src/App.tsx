@@ -49,7 +49,7 @@ export function App() {
 
   const [runsByApp, setRunsByApp] = useState<Record<string, AppRunViewState>>({});
   const [copied, setCopied] = useState(false);
-  const eventSourceRef = useRef<EventSource | null>(null);
+  const eventSourcesRef = useRef<Record<string, EventSource>>({});
   const selectedAppIdRef = useRef<string>('');
   const offlineHintRef = useRef<string>(t.apiOfflineHint);
 
@@ -152,15 +152,19 @@ export function App() {
   }, [selectedAppId]);
 
   useEffect(() => {
+    const sources = eventSourcesRef.current;
     return () => {
-      eventSourceRef.current?.close();
+      for (const stream of Object.values(sources)) {
+        stream.close();
+      }
     };
   }, []);
 
   async function handleRunAction(action: FactoryAction) {
     const targetAppId = selectedAppId;
     if (!targetAppId) return;
-    eventSourceRef.current?.close();
+    eventSourcesRef.current[targetAppId]?.close();
+    delete eventSourcesRef.current[targetAppId];
     setApiError(null);
     setRunsByApp((prev) => ({
       ...prev,
@@ -188,7 +192,7 @@ export function App() {
       const run = await triggerAppAction(targetAppId, action);
       if (typeof EventSource !== 'undefined') {
         const stream = new EventSource(`/api/runs/${encodeURIComponent(run.id)}/stream`);
-        eventSourceRef.current = stream;
+        eventSourcesRef.current[targetAppId] = stream;
 
         stream.onmessage = (event) => {
           let parsed: { type: 'log'; chunk: string } | { type: 'done'; status: RunStatus } | null =
@@ -205,22 +209,30 @@ export function App() {
           } else if (parsed.type === 'done') {
             updateAppRun({ status: parsed.status });
             stream.close();
+            delete eventSourcesRef.current[targetAppId];
             void loadStatus(targetAppId);
           }
         };
         stream.onerror = () => {
           stream.close();
-          void fetchRunStatus(run.id)
-            .then((latest) => {
-              updateAppRun({
-                status: latest.status === 'running' ? 'failed' : latest.status,
-                logs: latest.logs,
-              });
-              void loadStatus(targetAppId);
-            })
-            .catch(() => {
+          delete eventSourcesRef.current[targetAppId];
+          const pollUntilDone = async (attemptsLeft: number): Promise<void> => {
+            try {
+              const latest = await fetchRunStatus(run.id);
+              updateAppRun({ status: latest.status, logs: latest.logs });
+              if (latest.status === 'running' && attemptsLeft > 0) {
+                setTimeout(() => void pollUntilDone(attemptsLeft - 1), 1000);
+              } else {
+                if (latest.status === 'running') {
+                  updateAppRun({ status: 'failed' });
+                }
+                void loadStatus(targetAppId);
+              }
+            } catch {
               updateAppRun({ status: 'failed' });
-            });
+            }
+          };
+          void pollUntilDone(60);
         };
       } else {
         updateAppRun({ status: run.status, logs: run.logs });

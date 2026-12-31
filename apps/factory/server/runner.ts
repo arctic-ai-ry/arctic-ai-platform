@@ -74,6 +74,8 @@ export function buildSafeChildEnv(
       env[key] = val;
     }
   }
+  env.CI = 'true';
+  env.NO_COLOR = '1';
   env.LLM_API_KEY = '';
   env.LLM_MODE = 'mock';
   return env;

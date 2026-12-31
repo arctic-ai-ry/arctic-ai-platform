@@ -62,6 +62,8 @@ describe('factory allowlisted action runner', () => {
     expect(safeEnv.AWS_SECRET_ACCESS_KEY).toBeUndefined();
     expect(safeEnv.LLM_API_KEY).toBe('');
     expect(safeEnv.LLM_MODE).toBe('mock');
+    expect(safeEnv.CI).toBe('true');
+    expect(safeEnv.NO_COLOR).toBe('1');
 
     let releaseRun!: () => void;
     const gate = new Promise<{ exitCode: number }>((resolve) => {
