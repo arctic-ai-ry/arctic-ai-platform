@@ -1,5 +1,19 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { inspectApp, listApps, type AppStageSnapshot, type AppSummary } from './inspector.ts';
-import { isAllowedLocalOrigin, isValidAppSlug } from './security.ts';
+import {
+  createActionRunner,
+  type ActionRunRecord,
+  type ActionRunner,
+  type CommandExecutor,
+} from './runner.ts';
+import { scaffoldApp, type ScaffoldInput, type ScaffoldedApp } from './scaffold.ts';
+import {
+  isAllowedAction,
+  isAllowedLocalOrigin,
+  isValidAppSlug,
+  resolveSafeAppDir,
+} from './security.ts';
 
 export interface FactoryApiRequest {
   method: string;
@@ -10,21 +24,52 @@ export interface FactoryApiRequest {
 
 export interface FactoryApiResponse {
   status: number;
-  body: { apps: AppSummary[] } | { status: AppStageSnapshot } | { error: string };
+  body:
+    | { apps: AppSummary[] }
+    | { app: ScaffoldedApp }
+    | { status: AppStageSnapshot }
+    | { run: ActionRunRecord }
+    | { error: string };
 }
 
 export interface FactoryHandlerOptions {
   appsRoot: string;
+  templateDir?: string;
+  runner?: ActionRunner;
+  commandExecutor?: CommandExecutor;
 }
 
+const MAX_BODY_BYTES = 32_768;
 const APP_STATUS_ROUTE = /^\/api\/apps\/([^/]+)\/status$/;
+const APP_RUN_ROUTE = /^\/api\/apps\/([^/]+)\/run$/;
+const RUN_STATUS_ROUTE = /^\/api\/runs\/([^/]+)$/;
+
+function parseJsonBody(
+  rawBody: string | undefined,
+): { ok: true; data: unknown } | { ok: false; status: number; error: string } {
+  const raw = rawBody ?? '';
+  if (Buffer.byteLength(raw, 'utf8') > MAX_BODY_BYTES) {
+    return { ok: false, status: 413, error: 'Request payload too large.' };
+  }
+  try {
+    return { ok: true, data: JSON.parse(raw) };
+  } catch {
+    return { ok: false, status: 400, error: 'Request body must be valid JSON.' };
+  }
+}
 
 /**
  * Framework-free local API handler for the Software Factory Control Panel.
- * Enforces local-only Origin checks on mutating methods and strict app slug validation.
+ * Enforces local-only Origin checks on mutating methods, strict app slug validation,
+ * and fixed allowlisted npm actions.
  */
 export function createFactoryHandler(options: FactoryHandlerOptions) {
-  return async function handleFactoryRequest(req: FactoryApiRequest): Promise<FactoryApiResponse> {
+  const templateDir =
+    options.templateDir ??
+    resolve(import.meta.dirname, '..', '..', '..', 'templates', 'starter-app');
+  const runner = options.runner ?? createActionRunner({ executor: options.commandExecutor });
+
+  async function handleFactoryRequest(req: FactoryApiRequest): Promise<FactoryApiResponse> {
     if (req.method !== 'GET' && req.method !== 'HEAD' && req.method !== 'OPTIONS') {
       if (!isAllowedLocalOrigin(req.origin)) {
         return {
@@ -39,11 +84,32 @@ export function createFactoryHandler(options: FactoryHandlerOptions) {
     const parsedUrl = new URL(req.path, 'http://127.0.0.1');
 
     if (parsedUrl.pathname === '/api/apps') {
-      if (req.method !== 'GET') {
-        return { status: 405, body: { error: 'Method not allowed.' } };
+      if (req.method === 'GET') {
+        const apps = await listApps(options.appsRoot);
+        return { status: 200, body: { apps } };
       }
-      const apps = await listApps(options.appsRoot);
-      return { status: 200, body: { apps } };
+
+      if (req.method === 'POST') {
+        const parsed = parseJsonBody(req.body);
+        if (!parsed.ok) {
+          return { status: parsed.status, body: { error: parsed.error } };
+        }
+
+        try {
+          const app = await scaffoldApp(
+            options.appsRoot,
+            templateDir,
+            parsed.data as ScaffoldInput,
+          );
+          return { status: 201, body: { app } };
+        } catch (err) {
+          const message = err instanceof Error ? err.message : 'Failed to scaffold app.';
+          const status = /already exists/i.test(message) ? 409 : 400;
+          return { status, body: { error: message } };
+        }
+      }
+
+      return { status: 405, body: { error: 'Method not allowed. Use GET or POST.' } };
     }
 
     const statusMatch = parsedUrl.pathname.match(APP_STATUS_ROUTE);
@@ -69,6 +135,57 @@ export function createFactoryHandler(options: FactoryHandlerOptions) {
       }
     }
 
+    const runMatch = parsedUrl.pathname.match(APP_RUN_ROUTE);
+    if (runMatch) {
+      if (req.method !== 'POST') {
+        return { status: 405, body: { error: 'Method not allowed. Use POST.' } };
+      }
+
+      const rawId = decodeURIComponent(runMatch[1] ?? '');
+      if (!isValidAppSlug(rawId)) {
+        return { status: 400, body: { error: 'Invalid app slug.' } };
+      }
+
+      const appDir = resolveSafeAppDir(options.appsRoot, rawId);
+      if (!existsSync(appDir)) {
+        return { status: 404, body: { error: `App "${rawId}" not found.` } };
+      }
+
+      const parsed = parseJsonBody(req.body);
+      if (!parsed.ok) {
+        return { status: parsed.status, body: { error: parsed.error } };
+      }
+
+      const action =
+        typeof parsed.data === 'object' && parsed.data !== null
+          ? (parsed.data as { action?: unknown }).action
+          : undefined;
+      if (!isAllowedAction(action)) {
+        return {
+          status: 400,
+          body: { error: 'Action must be an allowlisted npm script (or "all").' },
+        };
+      }
+
+      const run = runner.startRun(rawId, appDir, action);
+      return { status: 202, body: { run } };
+    }
+
+    const runStatusMatch = parsedUrl.pathname.match(RUN_STATUS_ROUTE);
+    if (runStatusMatch) {
+      if (req.method !== 'GET') {
+        return { status: 405, body: { error: 'Method not allowed. Use GET.' } };
+      }
+      const runId = decodeURIComponent(runStatusMatch[1] ?? '');
+      const run = runner.getRun(runId);
+      if (!run) {
+        return { status: 404, body: { error: 'Run not found.' } };
+      }
+      return { status: 200, body: { run } };
+    }
+
     return { status: 404, body: { error: 'Not found.' } };
-  };
+  }
+
+  return Object.assign(handleFactoryRequest, { runner });
 }

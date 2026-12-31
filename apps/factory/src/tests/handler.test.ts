@@ -57,4 +57,81 @@ describe('createFactoryHandler (Phase 1 API)', () => {
     });
     expect(evilOrigin.status).toBe(403);
   });
+
+  it('POST /api/apps scaffolds a new app with local Origin and returns 409 on duplicate', async () => {
+    const templateDir = mkdtempSync(join(tmpdir(), 'arcai-factory-api-tmpl-'));
+    try {
+      mkdirSync(join(templateDir, 'src'), { recursive: true });
+      writeFileSync(
+        join(templateDir, 'package.json'),
+        JSON.stringify({ name: 'starter-app', description: 'Starter' }),
+      );
+      writeFileSync(join(templateDir, 'index.html'), '<title>Starter</title>');
+
+      const handler = createFactoryHandler({ appsRoot: rootDir, templateDir });
+      const createRes = await handler({
+        method: 'POST',
+        path: '/api/apps',
+        origin: 'http://127.0.0.1:5174',
+        body: JSON.stringify({
+          slug: 'api-created-app',
+          title: 'API Created App',
+          goal: 'Created via local factory API.',
+          owner: '@volunteer',
+        }),
+      });
+      expect(createRes.status).toBe(201);
+      expect('app' in createRes.body && createRes.body.app.id).toBe('api-created-app');
+
+      const dupRes = await handler({
+        method: 'POST',
+        path: '/api/apps',
+        origin: 'http://127.0.0.1:5174',
+        body: JSON.stringify({
+          slug: 'api-created-app',
+          title: 'Duplicate',
+          goal: 'Should fail.',
+          owner: '@volunteer',
+        }),
+      });
+      expect(dupRes.status).toBe(409);
+    } finally {
+      rmSync(templateDir, { recursive: true, force: true });
+    }
+  });
+
+  it('POST /api/apps/:id/run starts an allowlisted action and GET /api/runs/:id returns status', async () => {
+    const handler = createFactoryHandler({
+      appsRoot: rootDir,
+      commandExecutor: async (_cwd, args, onOutput) => {
+        onOutput(`ok ${args.join(' ')}\n`);
+        return { exitCode: 0 };
+      },
+    });
+
+    const badAction = await handler({
+      method: 'POST',
+      path: '/api/apps/sample-app/run',
+      origin: 'http://127.0.0.1:5174',
+      body: JSON.stringify({ action: 'rm -rf /' }),
+    });
+    expect(badAction.status).toBe(400);
+
+    const runRes = await handler({
+      method: 'POST',
+      path: '/api/apps/sample-app/run',
+      origin: 'http://127.0.0.1:5174',
+      body: JSON.stringify({ action: 'typecheck' }),
+    });
+    expect(runRes.status).toBe(202);
+    const runId = 'run' in runRes.body ? runRes.body.run.id : '';
+    expect(runId).toBeTruthy();
+
+    const statusRes = await handler({ method: 'GET', path: `/api/runs/${runId}` });
+    expect(statusRes.status).toBe(200);
+    expect('run' in statusRes.body && statusRes.body.run.action).toBe('typecheck');
+
+    const missingRun = await handler({ method: 'GET', path: '/api/runs/does-not-exist' });
+    expect(missingRun.status).toBe(404);
+  });
 });

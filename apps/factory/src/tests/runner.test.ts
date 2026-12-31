@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { createActionRunner, type CommandExecutor } from '../../server/runner';
+
+describe('factory allowlisted action runner', () => {
+  it('runs a single allowlisted action, streams output to subscribers, and records passed status', async () => {
+    const receivedChunks: string[] = [];
+    const fakeExecutor: CommandExecutor = async (_cwd, args, onOutput) => {
+      onOutput(`running: ${args.join(' ')}\n`);
+      return { exitCode: 0 };
+    };
+
+    const runner = createActionRunner({ executor: fakeExecutor });
+    const run = runner.startRun('demo-pilot', '/tmp/demo-pilot', 'typecheck');
+
+    const unsubscribe = runner.subscribe(run.id, (event) => {
+      if (event.type === 'log') receivedChunks.push(event.chunk);
+    });
+
+    const finished = await runner.waitForRun(run.id);
+    unsubscribe();
+
+    expect(finished?.status).toBe('passed');
+    expect(finished?.exitCode).toBe(0);
+    expect(finished?.logs).toContain('run typecheck');
+    expect(receivedChunks.join('')).toContain('run typecheck');
+  });
+
+  it('runs the fixed sequence for action "all" and stops on the first failing step', async () => {
+    const executed: string[] = [];
+    const fakeExecutor: CommandExecutor = async (_cwd, args, onOutput) => {
+      const script = args[1] ?? '';
+      executed.push(script);
+      onOutput(`step ${script}\n`);
+      return { exitCode: script === 'lint' ? 1 : 0 };
+    };
+
+    const runner = createActionRunner({ executor: fakeExecutor });
+    const run = runner.startRun('demo-pilot', '/tmp/demo-pilot', 'all');
+    const finished = await runner.waitForRun(run.id);
+
+    expect(executed).toEqual(['typecheck', 'lint']);
+    expect(finished?.status).toBe('failed');
+    expect(finished?.exitCode).toBe(1);
+  });
+
+  it('rejects non-allowlisted actions before spawning anything', () => {
+    const runner = createActionRunner();
+    expect(() => runner.startRun('demo-pilot', '/tmp/demo-pilot', 'rm -rf /' as never)).toThrow(
+      /not allowlisted/i,
+    );
+  });
+});
