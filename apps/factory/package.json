@@ -6,9 +6,20 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
+    "dev": "vite",
     "dev:api": "node server/index.ts",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4174",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@arctic-ai-ry/tokens": "0.1.1",
+    "@arctic-ai-ry/ui": "0.1.1",
+    "@fontsource-variable/archivo": "^6.0.1",
+    "@fontsource-variable/familjen-grotesk": "^6.0.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   }
 }

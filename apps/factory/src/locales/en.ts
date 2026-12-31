@@ -1,0 +1,55 @@
+/**
+ * Source-of-truth English UI messages for the Local Software Factory Control Panel.
+ */
+export const en = {
+  languageLabel: 'Language',
+  title: 'Arctic AI Software Factory',
+  subtitle:
+    'Local control panel (127.0.0.1) — scaffold, inspect, run checks, and hand off to your BYOK agent.',
+  refreshApps: 'Refresh apps',
+  newAppButton: '+ New app',
+  closeWizard: 'Back to workspace',
+  localAppsHeading: 'Local apps',
+  noAppsFound: 'No local apps found yet. Use "+ New app" to scaffold your first pilot.',
+  apiOfflineTitle: 'Factory API not reachable',
+  apiOfflineHint:
+    'Run `npm run factory:api` in another terminal to enable live inspection, scaffolding, and check runs.',
+  pipelineHeading: '7-Stage Readiness',
+  stageSpec: 'SPEC & Metadata',
+  stageProto: 'Design & Proto',
+  stageTests: 'Tests First',
+  stageBuild: 'Build Scripts',
+  stageReview: 'Review & CI',
+  stagePublish: 'Publish Ready',
+  ready: 'ready',
+  needsWork: 'needs work',
+  actionsHeading: 'Allowlisted Check Runner',
+  actionsSubtitle: 'Runs fixed npm scripts locally in zero-cost mock mode (zero API keys).',
+  runAll: 'Run all checks',
+  running: 'Running…',
+  logsHeading: 'Live Log Output',
+  logsEmpty: 'Run any check above to stream output here.',
+  handoffHeading: 'BYOK Agent Handoff Prompt',
+  handoffSubtitle: 'Copy this stage-aware prompt into your AI coding agent.',
+  copyPrompt: 'Copy prompt',
+  copied: 'Copied',
+  wizardTitle: 'Scaffold a New App',
+  wizardSubtitle: 'Copies templates/starter-app locally and writes SPEC.md + project.yaml.',
+  slugLabel: 'App slug (folder name)',
+  slugPlaceholder: 'my-pilot',
+  titleLabel: 'Display title',
+  titlePlaceholder: 'My AI Pilot',
+  ownerLabel: 'Owner handle',
+  ownerPlaceholder: '@handle',
+  goalLabel: 'Problem & goal',
+  goalPlaceholder: 'Describe what this app solves in 1–2 sentences...',
+  tierLabel: 'Tier',
+  persistenceLabel: 'Persistence',
+  scaffoldButton: 'Scaffold locally',
+  scaffolding: 'Scaffolding…',
+  scaffoldSuccessTitle: 'App scaffolded locally',
+  gitNextStep: 'Next (manual, human-in-the-loop):',
+} as const;
+
+export type MessageKey = keyof typeof en;
+export type Messages = Record<MessageKey, string>;
