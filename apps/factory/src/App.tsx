@@ -9,6 +9,7 @@ import {
   createLocalApp,
   fetchAppStatus,
   fetchLocalApps,
+  fetchRunStatus,
   triggerAppAction,
 } from './lib/factory-api';
 import { en } from './locales/en';
@@ -27,6 +28,12 @@ const INDIVIDUAL_ACTIONS: readonly Exclude<FactoryAction, 'all'>[] = [
   'build',
 ];
 
+interface AppRunViewState {
+  status: RunStatus | null;
+  action: FactoryAction | null;
+  logs: string;
+}
+
 /**
  * Local-only Arctic AI Software Factory Control Panel (`127.0.0.1`).
  */
@@ -40,11 +47,11 @@ export function App() {
   const [apiError, setApiError] = useState<string | null>(null);
   const [showWizard, setShowWizard] = useState(false);
 
-  const [runStatus, setRunStatus] = useState<RunStatus | null>(null);
-  const [activeAction, setActiveAction] = useState<FactoryAction | null>(null);
-  const [logs, setLogs] = useState<string>('');
+  const [runsByApp, setRunsByApp] = useState<Record<string, AppRunViewState>>({});
   const [copied, setCopied] = useState(false);
   const eventSourceRef = useRef<EventSource | null>(null);
+  const selectedAppIdRef = useRef<string>('');
+  const offlineHintRef = useRef<string>(t.apiOfflineHint);
 
   // New App Wizard state
   const [slug, setSlug] = useState('');
@@ -55,8 +62,21 @@ export function App() {
   const [persistence, setPersistence] = useState<PersistenceOption>('memory');
   const [customPersistence, setCustomPersistence] = useState('');
   const [wizardError, setWizardError] = useState<string | null>(null);
-  const [wizardSuccessId, setWizardSuccessId] = useState<string | null>(null);
+  const [wizardSuccess, setWizardSuccess] = useState<{ id: string; path: string } | null>(null);
   const [isScaffolding, setIsScaffolding] = useState(false);
+
+  const currentRun = runsByApp[selectedAppId] ?? { status: null, action: null, logs: '' };
+  const runStatus = currentRun.status;
+  const activeAction = currentRun.action;
+  const logs = currentRun.logs;
+
+  useEffect(() => {
+    selectedAppIdRef.current = selectedAppId;
+  }, [selectedAppId]);
+
+  useEffect(() => {
+    offlineHintRef.current = t.apiOfflineHint;
+  }, [t.apiOfflineHint]);
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -69,9 +89,11 @@ export function App() {
     }
     try {
       const next = await fetchAppStatus(appId);
+      if (selectedAppIdRef.current !== appId) return;
       setSnapshot(next);
       setApiError(null);
     } catch (err) {
+      if (selectedAppIdRef.current !== appId) return;
       setApiError(err instanceof Error ? err.message : 'Failed to inspect app.');
     }
   }, []);
@@ -86,9 +108,9 @@ export function App() {
         return list[0]?.id ?? '';
       });
     } catch (err) {
-      setApiError(err instanceof Error ? err.message : t.apiOfflineHint);
+      setApiError(err instanceof Error ? err.message : offlineHintRef.current);
     }
-  }, [t.apiOfflineHint]);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -104,12 +126,12 @@ export function App() {
       })
       .catch((err) => {
         if (cancelled) return;
-        setApiError(err instanceof Error ? err.message : t.apiOfflineHint);
+        setApiError(err instanceof Error ? err.message : offlineHintRef.current);
       });
     return () => {
       cancelled = true;
     };
-  }, [t.apiOfflineHint]);
+  }, []);
 
   useEffect(() => {
     if (!selectedAppId) return;
@@ -136,40 +158,75 @@ export function App() {
   }, []);
 
   async function handleRunAction(action: FactoryAction) {
-    if (!selectedAppId) return;
+    const targetAppId = selectedAppId;
+    if (!targetAppId) return;
     eventSourceRef.current?.close();
     setApiError(null);
-    setActiveAction(action);
-    setRunStatus('running');
-    setLogs('');
+    setRunsByApp((prev) => ({
+      ...prev,
+      [targetAppId]: { status: 'running', action, logs: '' },
+    }));
+
+    const updateAppRun = (patch: Partial<AppRunViewState>, appendChunk?: string) => {
+      setRunsByApp((prev) => {
+        const existing = prev[targetAppId] ?? { status: 'running', action, logs: '' };
+        return {
+          ...prev,
+          [targetAppId]: {
+            ...existing,
+            ...patch,
+            logs:
+              appendChunk !== undefined
+                ? existing.logs + appendChunk
+                : (patch.logs ?? existing.logs),
+          },
+        };
+      });
+    };
 
     try {
-      const run = await triggerAppAction(selectedAppId, action);
+      const run = await triggerAppAction(targetAppId, action);
       if (typeof EventSource !== 'undefined') {
         const stream = new EventSource(`/api/runs/${encodeURIComponent(run.id)}/stream`);
         eventSourceRef.current = stream;
 
         stream.onmessage = (event) => {
-          const parsed = JSON.parse(String(event.data)) as
-            | { type: 'log'; chunk: string }
-            | { type: 'done'; status: RunStatus };
+          let parsed: { type: 'log'; chunk: string } | { type: 'done'; status: RunStatus } | null =
+            null;
+          try {
+            parsed = JSON.parse(String(event.data)) as
+              | { type: 'log'; chunk: string }
+              | { type: 'done'; status: RunStatus };
+          } catch {
+            return;
+          }
           if (parsed.type === 'log') {
-            setLogs((prev) => prev + parsed.chunk);
+            updateAppRun({}, parsed.chunk);
           } else if (parsed.type === 'done') {
-            setRunStatus(parsed.status);
+            updateAppRun({ status: parsed.status });
             stream.close();
-            void loadStatus(selectedAppId);
+            void loadStatus(targetAppId);
           }
         };
         stream.onerror = () => {
           stream.close();
+          void fetchRunStatus(run.id)
+            .then((latest) => {
+              updateAppRun({
+                status: latest.status === 'running' ? 'failed' : latest.status,
+                logs: latest.logs,
+              });
+              void loadStatus(targetAppId);
+            })
+            .catch(() => {
+              updateAppRun({ status: 'failed' });
+            });
         };
       } else {
-        setRunStatus(run.status);
-        setLogs(run.logs);
+        updateAppRun({ status: run.status, logs: run.logs });
       }
     } catch (err) {
-      setRunStatus('failed');
+      updateAppRun({ status: 'failed' });
       setApiError(err instanceof Error ? err.message : 'Failed to start action.');
     }
   }
@@ -177,7 +234,7 @@ export function App() {
   async function handleScaffoldSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setWizardError(null);
-    setWizardSuccessId(null);
+    setWizardSuccess(null);
     setIsScaffolding(true);
 
     try {
@@ -191,7 +248,7 @@ export function App() {
         persistence,
         ...(persistence === 'custom' ? { customPersistence } : {}),
       });
-      setWizardSuccessId(created.id);
+      setWizardSuccess({ id: created.id, path: created.path });
       setSlug('');
       setAppTitle('');
       setOwner('');
@@ -201,22 +258,22 @@ export function App() {
       setSelectedAppId(created.id);
       setShowWizard(false);
     } catch (err) {
-      setWizardError(err instanceof Error ? err.message : 'Failed to scaffold app.');
+      setWizardError(err instanceof Error ? err.message : 'Failed to create app.');
     } finally {
       setIsScaffolding(false);
     }
   }
 
   async function handleCopyPrompt() {
-    if (!snapshot) return;
+    if (!snapshot || !navigator.clipboard?.writeText) return;
     const prompt = buildAgentHandoffPrompt(snapshot);
     try {
-      await navigator.clipboard?.writeText(prompt);
+      await navigator.clipboard.writeText(prompt);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
     } catch {
       // Clipboard may be unavailable in restricted contexts.
     }
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
   }
 
   const stageCards = snapshot
@@ -324,13 +381,13 @@ export function App() {
         </StatusBanner>
       )}
 
-      {wizardSuccessId && !showWizard && (
+      {wizardSuccess && !showWizard && (
         <StatusBanner tone="success" title={t.scaffoldSuccessTitle}>
           <p className="m-0">
-            {t.scaffoldCreatedPrefix} <code>{wizardSuccessId}</code>. {t.gitNextStep}
+            {t.scaffoldCreatedPrefix} <code>{wizardSuccess.id}</code>. {t.gitNextStep}
           </p>
           <pre className="mt-2 mb-0 overflow-x-auto border border-border bg-surface-muted p-2 font-mono text-xs">
-            {`cd ../${wizardSuccessId}\nnpm install\ngit init -b main && git add -A && git commit -m "feat: initialize from starter-app"`}
+            {`cd "${wizardSuccess.path}"\nnpm install\ngit init -b main; git add -A; git commit -m "feat: initialize from starter-app"`}
           </pre>
         </StatusBanner>
       )}
@@ -352,7 +409,7 @@ export function App() {
         >
           {wizardError && (
             <div className="mb-4">
-              <StatusBanner tone="danger" title="Error">
+              <StatusBanner tone="danger" title={t.errorTitle}>
                 {wizardError}
               </StatusBanner>
             </div>

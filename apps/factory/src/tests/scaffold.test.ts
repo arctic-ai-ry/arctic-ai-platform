@@ -163,4 +163,35 @@ describe('factory app scaffolder', () => {
       }),
     ).rejects.toThrow(/already exists/i);
   });
+
+  it('blocks YAML/newline injection in owner/title and escapes HTML & $& in index.html title', async () => {
+    expect(
+      validateScaffoldInput({
+        slug: 'safe-app',
+        title: 'Line 1\nLine 2',
+        goal: 'Valid goal.',
+        owner: '@contributor',
+      }).ok,
+    ).toBe(false);
+
+    expect(
+      validateScaffoldInput({
+        slug: 'safe-app',
+        title: 'Safe Title',
+        goal: 'Valid goal.',
+        owner: "@a'\ntier: published\nx: '",
+      }).ok,
+    ).toBe(false);
+
+    await scaffoldApp(rootDir, templateDir, {
+      slug: 'escape-pilot',
+      title: 'Cost $& <b>x</b>',
+      goal: 'Escapes HTML safely.',
+      owner: '@contributor',
+    });
+
+    const html = readFileSync(join(rootDir, 'escape-pilot', 'index.html'), 'utf8');
+    expect(html).toContain('<title>Cost $&amp; &lt;b&gt;x&lt;/b&gt;</title>');
+    expect(html).not.toContain('<b>x</b>');
+  });
 });

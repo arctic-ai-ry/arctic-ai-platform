@@ -155,4 +155,53 @@ describe('factory app inspector', () => {
     expect(status.stages.reviewCi.ready).toBe(false);
     expect(status.stages.publish.ready).toBe(false);
   });
+
+  it('strips inline YAML comments, flags @your-github-handle, and requires testsReady for publishReady', async () => {
+    const commentedApp = join(rootDir, 'commented-pilot');
+    mkdirSync(join(commentedApp, 'src', 'tests'), { recursive: true });
+    mkdirSync(join(commentedApp, '.github', 'workflows'), { recursive: true });
+    mkdirSync(join(commentedApp, 'node_modules'), { recursive: true });
+    mkdirSync(join(commentedApp, '.git'), { recursive: true });
+    writeFileSync(
+      join(commentedApp, 'package.json'),
+      JSON.stringify({
+        name: 'commented-pilot',
+        dependencies: { '@arctic-ai-ry/tokens': '^0.1.1', '@arctic-ai-ry/ui': '^0.1.1' },
+        scripts: {
+          typecheck: 'tsc',
+          lint: 'oxlint',
+          'format:check': 'oxfmt',
+          test: 'vitest',
+          build: 'vite',
+        },
+      }),
+    );
+    writeFileSync(join(commentedApp, 'SPEC.md'), '# SPEC: Commented Pilot\n');
+    writeFileSync(
+      join(commentedApp, 'project.yaml'),
+      [
+        'name: commented-pilot',
+        "owner: '@your-github-handle'",
+        'tier: sandbox # sandbox | published',
+        "review_date: '2027-06-27' # Next 6-month check-in date",
+      ].join('\n'),
+    );
+    writeFileSync(
+      join(commentedApp, 'src', 'App.tsx'),
+      'export function App() { return <main />; }\n',
+    );
+    writeFileSync(
+      join(commentedApp, 'src', 'tests', 'bad.test.ts'),
+      "it.skip('nope', () => {});\n",
+    );
+    writeFileSync(join(commentedApp, '.github', 'workflows', 'ci.yml'), 'name: CI\n');
+    writeFileSync(join(commentedApp, '.env.example'), 'LLM_MODE=mock\n');
+
+    const status = await inspectApp(rootDir, 'commented-pilot');
+    expect(status.tier).toBe('sandbox');
+    expect(status.stages.publish.reviewDate).toBe('2027-06-27');
+    expect(status.stages.spec.hasPlaceholders).toBe(true);
+    expect(status.stages.tests.ready).toBe(false);
+    expect(status.stages.publish.ready).toBe(false);
+  });
 });

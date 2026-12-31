@@ -74,4 +74,5 @@ export const fi = {
   persistenceGoogleCalendar: 'Google Calendar (kahden kalenterin malli)',
   persistenceSqlitePostgres: 'SQLite / D1 / EU Postgres',
   persistenceCustom: 'Muu / Oma…',
+  errorTitle: 'Virhe',
 } satisfies Messages;
