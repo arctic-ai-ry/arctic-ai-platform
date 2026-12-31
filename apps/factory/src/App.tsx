@@ -291,25 +291,35 @@ export function App() {
             >
               {showWizard ? t.closeWizard : t.newAppButton}
             </Button>
-            <div className="flex gap-1" role="group" aria-label={t.languageLabel}>
-              <Button
+            <div
+              className="inline-flex border border-border bg-surface-muted"
+              role="group"
+              aria-label={t.languageLabel}
+            >
+              <button
                 type="button"
-                size="sm"
-                variant={locale === 'en' ? 'primary' : 'secondary'}
                 aria-pressed={locale === 'en'}
                 onClick={() => setLocale('en')}
+                className={`cursor-pointer px-2.5 py-1 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${
+                  locale === 'en'
+                    ? 'bg-primary text-primary-fg'
+                    : 'bg-transparent text-text-muted hover:text-text'
+                }`}
               >
                 EN
-              </Button>
-              <Button
+              </button>
+              <button
                 type="button"
-                size="sm"
-                variant={locale === 'fi' ? 'primary' : 'secondary'}
                 aria-pressed={locale === 'fi'}
                 onClick={() => setLocale('fi')}
+                className={`cursor-pointer border-l border-border px-2.5 py-1 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${
+                  locale === 'fi'
+                    ? 'bg-primary text-primary-fg'
+                    : 'bg-transparent text-text-muted hover:text-text'
+                }`}
               >
                 FI
-              </Button>
+              </button>
             </div>
           </div>
         </div>
@@ -460,18 +470,31 @@ export function App() {
             {apps.length === 0 ? (
               <p className="m-0 text-sm text-text-muted">{t.noAppsFound}</p>
             ) : (
-              <div className="flex flex-wrap gap-2" data-testid="app-list">
-                {apps.map((app) => (
-                  <Button
-                    key={app.id}
-                    type="button"
-                    variant={selectedAppId === app.id ? 'primary' : 'secondary'}
-                    aria-pressed={selectedAppId === app.id}
-                    onClick={() => setSelectedAppId(app.id)}
-                  >
-                    {app.id}
-                  </Button>
-                ))}
+              <div
+                className="flex flex-wrap gap-1 border-b border-border"
+                role="tablist"
+                aria-label={t.localAppsHeading}
+                data-testid="app-list"
+              >
+                {apps.map((app) => {
+                  const isSelected = selectedAppId === app.id;
+                  return (
+                    <button
+                      key={app.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isSelected}
+                      onClick={() => setSelectedAppId(app.id)}
+                      className={`-mb-px cursor-pointer border-b-2 px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${
+                        isSelected
+                          ? 'border-primary bg-surface-muted text-text'
+                          : 'border-transparent text-text-muted hover:border-border hover:text-text'
+                      }`}
+                    >
+                      {app.id}
+                    </button>
+                  );
+                })}
               </div>
             )}
           </Card>
