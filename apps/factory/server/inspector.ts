@@ -1,0 +1,237 @@
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { isValidAppSlug, resolveSafeAppDir } from './security.ts';
+
+export interface AppSummary {
+  id: string;
+  name: string;
+  description: string;
+  tier: string;
+  owner: string;
+  hasSpec: boolean;
+}
+
+export interface AppStageSnapshot {
+  id: string;
+  path: string;
+  name: string;
+  description: string;
+  tier: string;
+  owner: string;
+  stages: {
+    spec: {
+      ready: boolean;
+      hasSpec: boolean;
+      hasProjectYaml: boolean;
+      hasPlaceholders: boolean;
+    };
+    proto: {
+      ready: boolean;
+      usesTokens: boolean;
+      usesUi: boolean;
+      hasAppEntry: boolean;
+    };
+    tests: {
+      ready: boolean;
+      testFileCount: number;
+      hasSkippedOrFocused: boolean;
+    };
+    build: {
+      ready: boolean;
+      scripts: string[];
+    };
+    reviewCi: {
+      ready: boolean;
+      hasCiWorkflow: boolean;
+    };
+    publish: {
+      ready: boolean;
+      tier: string;
+      reviewDate: string | null;
+      hasEnvExample: boolean;
+    };
+  };
+}
+
+const SKIP_OR_ONLY_PATTERN =
+  /\b(?:it|test|describe)\.(?:skip|only)\b|\b(?:xit|xtest|xdescribe|fit|fdescribe)\s*\(/;
+const PLACEHOLDER_PATTERN = /<Project Name>|@github-handle|YYYY-MM-DD/;
+const REQUIRED_BUILD_SCRIPTS = ['typecheck', 'lint', 'format:check', 'test', 'build'];
+const IGNORED_DIRS = new Set(['arctic-ai-platform', 'node_modules']);
+
+function readTextIfExists(filePath: string): string | null {
+  if (!existsSync(filePath)) return null;
+  try {
+    return readFileSync(filePath, 'utf8');
+  } catch {
+    return null;
+  }
+}
+
+function readJsonIfExists(filePath: string): Record<string, unknown> | null {
+  const raw = readTextIfExists(filePath);
+  if (!raw) return null;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return typeof parsed === 'object' && parsed !== null
+      ? (parsed as Record<string, unknown>)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function parseYamlField(yaml: string | null, key: string): string | null {
+  if (!yaml) return null;
+  const match = yaml.match(new RegExp(`^${key}:\\s*(.+)$`, 'm'));
+  if (!match?.[1]) return null;
+  return match[1].trim().replace(/^['"]|['"]$/g, '');
+}
+
+function collectTestFiles(dir: string): string[] {
+  if (!existsSync(dir)) return [];
+  const results: string[] = [];
+
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === 'node_modules' || entry.name === 'dist' || entry.name.startsWith('.')) {
+      continue;
+    }
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...collectTestFiles(full));
+    } else if (/\.(?:test|spec)\.(?:ts|tsx|js|jsx|mjs)$/.test(entry.name)) {
+      results.push(full);
+    }
+  }
+
+  return results;
+}
+
+/**
+ * Lists valid local app directories inside `appsRoot` (each must have a `package.json`,
+ * excluding `arctic-ai-platform` itself and hidden directories).
+ */
+export async function listApps(appsRoot: string): Promise<AppSummary[]> {
+  if (!existsSync(appsRoot)) return [];
+
+  const summaries: AppSummary[] = [];
+  for (const entry of readdirSync(appsRoot, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    if (entry.name.startsWith('.') || IGNORED_DIRS.has(entry.name)) continue;
+    if (!isValidAppSlug(entry.name)) continue;
+
+    const appDir = join(appsRoot, entry.name);
+    const pkg = readJsonIfExists(join(appDir, 'package.json'));
+    if (!pkg) continue;
+
+    const projectYaml = readTextIfExists(join(appDir, 'project.yaml'));
+    summaries.push({
+      id: entry.name,
+      name: typeof pkg.name === 'string' ? pkg.name : entry.name,
+      description: typeof pkg.description === 'string' ? pkg.description : '',
+      tier: parseYamlField(projectYaml, 'tier') ?? 'sandbox',
+      owner: parseYamlField(projectYaml, 'owner') ?? 'TBD',
+      hasSpec: existsSync(join(appDir, 'SPEC.md')),
+    });
+  }
+
+  return summaries.sort((a, b) => a.id.localeCompare(b.id));
+}
+
+/**
+ * Inspects a single app directory read-only and returns its 7-stage Software Factory readiness.
+ */
+export async function inspectApp(appsRoot: string, appId: string): Promise<AppStageSnapshot> {
+  const appDir = resolveSafeAppDir(appsRoot, appId);
+  if (!existsSync(appDir) || !statSync(appDir).isDirectory()) {
+    throw new Error(`App "${appId}" not found.`);
+  }
+
+  const pkg = readJsonIfExists(join(appDir, 'package.json'));
+  if (!pkg) {
+    throw new Error(`App "${appId}" is missing package.json.`);
+  }
+
+  const specText = readTextIfExists(join(appDir, 'SPEC.md'));
+  const projectYaml = readTextIfExists(join(appDir, 'project.yaml'));
+
+  const hasSpec = specText !== null;
+  const hasProjectYaml = projectYaml !== null;
+  const hasPlaceholders =
+    (specText !== null && PLACEHOLDER_PATTERN.test(specText)) ||
+    (projectYaml !== null && PLACEHOLDER_PATTERN.test(projectYaml));
+
+  const deps = {
+    ...(typeof pkg.dependencies === 'object' && pkg.dependencies !== null
+      ? (pkg.dependencies as Record<string, unknown>)
+      : {}),
+    ...(typeof pkg.devDependencies === 'object' && pkg.devDependencies !== null
+      ? (pkg.devDependencies as Record<string, unknown>)
+      : {}),
+  };
+
+  const usesTokens = '@arctic-ai-ry/tokens' in deps;
+  const usesUi = '@arctic-ai-ry/ui' in deps;
+  const hasAppEntry = existsSync(join(appDir, 'src', 'App.tsx'));
+
+  const testFiles = collectTestFiles(join(appDir, 'src'));
+  const hasSkippedOrFocused = testFiles.some((file) => {
+    const content = readTextIfExists(file);
+    return content !== null && SKIP_OR_ONLY_PATTERN.test(content);
+  });
+
+  const scriptsObj =
+    typeof pkg.scripts === 'object' && pkg.scripts !== null
+      ? (pkg.scripts as Record<string, unknown>)
+      : {};
+  const scripts = Object.keys(scriptsObj).sort();
+  const hasAllBuildScripts = REQUIRED_BUILD_SCRIPTS.every((name) => name in scriptsObj);
+
+  const hasCiWorkflow = existsSync(join(appDir, '.github', 'workflows', 'ci.yml'));
+  const hasEnvExample = existsSync(join(appDir, '.env.example'));
+  const tier = parseYamlField(projectYaml, 'tier') ?? 'sandbox';
+  const owner = parseYamlField(projectYaml, 'owner') ?? 'TBD';
+  const reviewDate = parseYamlField(projectYaml, 'review_date');
+
+  return {
+    id: appId,
+    path: appDir,
+    name: typeof pkg.name === 'string' ? pkg.name : appId,
+    description: typeof pkg.description === 'string' ? pkg.description : '',
+    tier,
+    owner,
+    stages: {
+      spec: {
+        ready: hasSpec && hasProjectYaml && !hasPlaceholders,
+        hasSpec,
+        hasProjectYaml,
+        hasPlaceholders,
+      },
+      proto: {
+        ready: usesTokens && usesUi && hasAppEntry,
+        usesTokens,
+        usesUi,
+        hasAppEntry,
+      },
+      tests: {
+        ready: testFiles.length > 0 && !hasSkippedOrFocused,
+        testFileCount: testFiles.length,
+        hasSkippedOrFocused,
+      },
+      build: {
+        ready: hasAllBuildScripts,
+        scripts,
+      },
+      reviewCi: {
+        ready: hasCiWorkflow,
+        hasCiWorkflow,
+      },
+      publish: {
+        ready: hasEnvExample && reviewDate !== null,
+        tier,
+        reviewDate,
+        hasEnvExample,
+      },
+    },
+  };
+}
