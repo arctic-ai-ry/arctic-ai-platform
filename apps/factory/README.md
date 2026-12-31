@@ -33,12 +33,13 @@ Press `Ctrl+C` once to stop both processes cleanly.
 | `FACTORY_APPS_DIR` | Parent folder of `arctic-ai-platform` | Directory scanned for sibling app repos and new projects |
 | `FACTORY_API_PORT` | `8788`                                | Local API port bound strictly to `127.0.0.1`             |
 
-## Security Boundaries
+## Security & Trust Model
 
-- **Loopback only:** Binds strictly to `127.0.0.1` (never `0.0.0.0`).
-- **CSRF protection:** Mutating requests (`POST`) require a `http://127.0.0.1:*` or `http://localhost:*` `Origin` header.
-- **Path containment:** Slugs are strictly validated (`^[a-z0-9][a-z0-9-]{1,48}$`) and resolved inside `FACTORY_APPS_DIR`.
-- **Allowlisted actions only:** Runs fixed npm scripts via `spawn(..., { shell: false })` — no arbitrary shell commands and no automated `git push` or `gh repo create`.
+- **Trusted local repos only:** The Factory runs `package.json` scripts (`typecheck`, `lint`, `format:check`, `test`, `build`) from repos inside `FACTORY_APPS_DIR`. Only point `FACTORY_APPS_DIR` at repositories you trust.
+- **Minimal child env:** Child scripts receive a minimal allowlisted environment (`PATH`, `HOME`, `LLM_MODE=mock`, `LLM_API_KEY=''`) — local `GITHUB_TOKEN` or cloud credentials are not inherited.
+- **Loopback, Host & CSRF protection:** Binds strictly to `127.0.0.1`, validates loopback `Host` headers on all routes, and pins mutating `POST` `Origin` checks to the Factory UI port (`5174` by default).
+- **Path & symlink containment:** Slugs are strictly validated (`^[a-z0-9][a-z0-9-]{1,48}$`) and realpath-verified inside `FACTORY_APPS_DIR`.
+- **Single run per app + timeout:** Prevents concurrent builds racing on the same folder, enforces a 5-minute timeout, and never runs `git push` or `gh repo create` automatically.
 
 ## Verification
 

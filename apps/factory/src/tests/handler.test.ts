@@ -144,4 +144,10 @@ describe('createFactoryHandler (Phase 1 API)', () => {
     const badRun = await handler({ method: 'GET', path: '/api/runs/%E0%A4%A' });
     expect(badRun.status).toBe(400);
   });
+
+  it('blocks non-local Host headers on GET requests (DNS rebinding guard)', async () => {
+    const handler = createFactoryHandler({ appsRoot: rootDir });
+    const res = await handler({ method: 'GET', path: '/api/apps', host: 'evil.example' });
+    expect(res.status).toBe(403);
+  });
 });

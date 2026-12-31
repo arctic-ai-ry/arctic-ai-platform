@@ -1,9 +1,21 @@
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const factoryDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const isWin = process.platform === 'win32';
+
+function killTree(child) {
+  if (!child?.pid) return;
+  if (isWin) {
+    spawnSync('taskkill', ['/T', '/F', '/PID', String(child.pid)], {
+      stdio: 'ignore',
+      shell: false,
+    });
+  } else {
+    child.kill('SIGTERM');
+  }
+}
 
 function spawnChild(label, command, args) {
   const child = spawn(command, args, {
@@ -26,8 +38,8 @@ let shuttingDown = false;
 function shutdown(exitCode = 0) {
   if (shuttingDown) return;
   shuttingDown = true;
-  api.kill('SIGTERM');
-  ui.kill('SIGTERM');
+  killTree(api);
+  killTree(ui);
   process.exit(exitCode);
 }
 

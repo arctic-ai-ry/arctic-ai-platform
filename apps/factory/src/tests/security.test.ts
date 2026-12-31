@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   isAllowedAction,
+  isAllowedLocalHost,
   isAllowedLocalOrigin,
   isValidAppSlug,
   resolveSafeAppDir,
@@ -41,16 +42,22 @@ describe('factory security boundaries', () => {
     expect(() => resolveSafeAppDir(rootDir, 'foo\\bar')).toThrow(/invalid app slug/i);
   });
 
-  it('enforces local-only Origin header for mutating requests (CSRF guard)', () => {
+  it('enforces pinned local Origin and loopback Host headers (CSRF & DNS rebinding guard)', () => {
     expect(isAllowedLocalOrigin('http://127.0.0.1:5174')).toBe(true);
     expect(isAllowedLocalOrigin('http://localhost:5174')).toBe(true);
-    expect(isAllowedLocalOrigin('http://127.0.0.1')).toBe(true);
+    expect(isAllowedLocalOrigin('http://127.0.0.1:9999')).toBe(false);
+    expect(isAllowedLocalOrigin('http://127.0.0.1')).toBe(false);
 
     expect(isAllowedLocalOrigin(undefined)).toBe(false);
     expect(isAllowedLocalOrigin('')).toBe(false);
     expect(isAllowedLocalOrigin('https://evil.example')).toBe(false);
     expect(isAllowedLocalOrigin('http://127.0.0.1.evil.example')).toBe(false);
     expect(isAllowedLocalOrigin('https://localhost:5174')).toBe(false);
+
+    expect(isAllowedLocalHost('127.0.0.1:8788')).toBe(true);
+    expect(isAllowedLocalHost('localhost:8788')).toBe(true);
+    expect(isAllowedLocalHost('evil.example')).toBe(false);
+    expect(isAllowedLocalHost('')).toBe(false);
   });
 
   it('accepts only fixed allowlisted npm actions', () => {

@@ -50,21 +50,38 @@ export function resolveSafeAppDir(appsRoot: string, slug: string): string {
   return targetAbs;
 }
 
+const DEFAULT_UI_PORT = '5174';
+
 /**
- * Validates that an HTTP `Origin` header comes strictly from `http://127.0.0.1` or `http://localhost`.
- * Blocks drive-by browser CSRF requests from external websites.
+ * Validates that an HTTP `Origin` header comes strictly from the Factory UI's loopback origin
+ * (`http://127.0.0.1:<uiPort>` or `http://localhost:<uiPort>`).
+ * Blocks drive-by browser CSRF requests from external sites and other local dev servers.
  */
-export function isAllowedLocalOrigin(origin: string | undefined): boolean {
+export function isAllowedLocalOrigin(
+  origin: string | undefined,
+  allowedPort: string = process.env.FACTORY_UI_PORT || DEFAULT_UI_PORT,
+): boolean {
   if (!origin) return false;
   try {
     const parsed = new URL(origin);
     return (
       parsed.protocol === 'http:' &&
-      (parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost')
+      (parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost') &&
+      parsed.port === allowedPort
     );
   } catch {
     return false;
   }
+}
+
+/**
+ * Validates that an HTTP `Host` header targets loopback (`127.0.0.1` or `localhost`),
+ * mitigating DNS-rebinding attacks against local GET endpoints.
+ */
+export function isAllowedLocalHost(host: string | undefined): boolean {
+  if (!host) return false;
+  const normalized = host.trim().toLowerCase().replace(/:\d+$/, '');
+  return normalized === '127.0.0.1' || normalized === 'localhost';
 }
 
 /**

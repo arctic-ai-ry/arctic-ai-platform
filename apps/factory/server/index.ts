@@ -1,6 +1,7 @@
 import { createServer, type IncomingMessage } from 'node:http';
 import { resolve } from 'node:path';
 import { createFactoryHandler } from './handler.ts';
+import { isAllowedLocalHost } from './security.ts';
 
 const DEFAULT_PORT = 8788;
 const MAX_BODY_BYTES = 32_768;
@@ -43,6 +44,13 @@ const handleRequest = createFactoryHandler({ appsRoot });
 
 const server = createServer(async (req, res) => {
   try {
+    const host = typeof req.headers.host === 'string' ? req.headers.host : undefined;
+    if (!isAllowedLocalHost(host)) {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Forbidden: non-local Host header.' }));
+      return;
+    }
+
     const url = new URL(req.url ?? '/', `http://127.0.0.1:${port}`);
     const origin = typeof req.headers.origin === 'string' ? req.headers.origin : undefined;
 
@@ -117,6 +125,7 @@ const server = createServer(async (req, res) => {
       method: req.method ?? 'GET',
       path: `${url.pathname}${url.search}`,
       origin,
+      host,
       body,
     });
 
