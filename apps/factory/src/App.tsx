@@ -49,7 +49,7 @@ export function App() {
   // New App Wizard state
   const [slug, setSlug] = useState('');
   const [appTitle, setAppTitle] = useState('');
-  const [owner, setOwner] = useState('@volunteer');
+  const [owner, setOwner] = useState('');
   const [goal, setGoal] = useState('');
   const [tier, setTier] = useState<ProjectTier>('sandbox');
   const [persistence, setPersistence] = useState<PersistenceOption>('memory');
@@ -194,10 +194,12 @@ export function App() {
       setWizardSuccessId(created.id);
       setSlug('');
       setAppTitle('');
+      setOwner('');
       setGoal('');
       setCustomPersistence('');
       await loadApps();
       setSelectedAppId(created.id);
+      setShowWizard(false);
     } catch (err) {
       setWizardError(err instanceof Error ? err.message : 'Failed to scaffold app.');
     } finally {
@@ -310,25 +312,23 @@ export function App() {
         </StatusBanner>
       )}
 
+      {wizardSuccessId && !showWizard && (
+        <StatusBanner tone="success" title={t.scaffoldSuccessTitle}>
+          <p className="m-0">
+            Created <code>{wizardSuccessId}</code>. {t.gitNextStep}
+          </p>
+          <pre className="mt-2 mb-0 overflow-x-auto border border-border bg-surface-muted p-2 font-mono text-xs">
+            {`cd ../${wizardSuccessId}\nnpm install\ngit init -b main && git add -A && git commit -m "feat: initialize from starter-app"`}
+          </pre>
+        </StatusBanner>
+      )}
+
       {showWizard ? (
         <Card title={t.wizardTitle} subtitle={t.wizardSubtitle}>
           {wizardError && (
             <div className="mb-4">
               <StatusBanner tone="danger" title="Error">
                 {wizardError}
-              </StatusBanner>
-            </div>
-          )}
-
-          {wizardSuccessId && (
-            <div className="mb-4">
-              <StatusBanner tone="success" title={t.scaffoldSuccessTitle}>
-                <p className="m-0">
-                  Created <code>{wizardSuccessId}</code>. {t.gitNextStep}
-                </p>
-                <pre className="mt-2 mb-0 overflow-x-auto border border-border bg-surface-muted p-2 font-mono text-xs">
-                  {`cd ../${wizardSuccessId}\nnpm install\ngit init -b main && git add -A && git commit -m "feat: initialize from starter-app"`}
-                </pre>
               </StatusBanner>
             </div>
           )}
