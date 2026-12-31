@@ -3,7 +3,7 @@ import { basename, join } from 'node:path';
 import { isValidAppSlug, resolveSafeAppDir } from './security.ts';
 
 export type ProjectTier = 'sandbox' | 'published';
-export type PersistenceOption = 'memory' | 'google-calendar' | 'sqlite-postgres';
+export type PersistenceOption = 'memory' | 'google-calendar' | 'sqlite-postgres' | 'custom';
 
 export interface ScaffoldInput {
   slug: string;
@@ -13,6 +13,7 @@ export interface ScaffoldInput {
   tier?: ProjectTier;
   locales?: Array<'en' | 'fi'>;
   persistence?: PersistenceOption;
+  customPersistence?: string;
 }
 
 export interface NormalizedScaffoldInput {
@@ -23,6 +24,7 @@ export interface NormalizedScaffoldInput {
   tier: ProjectTier;
   locales: Array<'en' | 'fi'>;
   persistence: PersistenceOption;
+  customPersistence?: string;
   todayIso: string;
 }
 
@@ -63,9 +65,13 @@ export function validateScaffoldInput(input: unknown): ScaffoldValidationResult 
   const owner = typeof record.owner === 'string' ? record.owner.trim() : '';
   const tier: ProjectTier = record.tier === 'published' ? 'published' : 'sandbox';
   const persistence: PersistenceOption =
-    record.persistence === 'google-calendar' || record.persistence === 'sqlite-postgres'
+    record.persistence === 'google-calendar' ||
+    record.persistence === 'sqlite-postgres' ||
+    record.persistence === 'custom'
       ? record.persistence
       : 'memory';
+  const customPersistence =
+    typeof record.customPersistence === 'string' ? record.customPersistence.trim() : '';
 
   const rawLocales = Array.isArray(record.locales) ? record.locales : ['en', 'fi'];
   const locales = rawLocales.filter((item): item is 'en' | 'fi' => item === 'en' || item === 'fi');
@@ -82,6 +88,9 @@ export function validateScaffoldInput(input: unknown): ScaffoldValidationResult 
   if (!owner || owner.length > 40) {
     errors.push('Owner handle is required (e.g. @handle).');
   }
+  if (persistence === 'custom' && (!customPersistence || customPersistence.length > 200)) {
+    errors.push('Describe your custom persistence choice (max 200 characters).');
+  }
 
   if (errors.length > 0) {
     return { ok: false, errors };
@@ -97,6 +106,7 @@ export function validateScaffoldInput(input: unknown): ScaffoldValidationResult 
       tier,
       locales: locales.length > 0 ? locales : ['en'],
       persistence,
+      ...(persistence === 'custom' ? { customPersistence } : {}),
       todayIso: new Date().toISOString().slice(0, 10),
     },
   };
@@ -111,7 +121,9 @@ export function renderSpecMarkdown(input: NormalizedScaffoldInput): string {
       ? 'Swappable store interface (`InMemoryStore` for mock/CI, two-calendar Google Calendar API v3 server-side).'
       : input.persistence === 'sqlite-postgres'
         ? 'Swappable store interface (`InMemoryStore` for mock/CI, SQLite/D1 or EU-region Postgres for published tier).'
-        : 'In-memory synthetic store for sandbox mock mode and zero-cost PR CI.';
+        : input.persistence === 'custom' && input.customPersistence
+          ? `Swappable store interface (\`InMemoryStore\` for mock/CI, custom backend: ${input.customPersistence}).`
+          : 'In-memory synthetic store for sandbox mock mode and zero-cost PR CI.';
 
   return `# SPEC: ${input.title}
 

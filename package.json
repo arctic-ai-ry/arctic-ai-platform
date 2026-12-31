@@ -11,8 +11,11 @@
   ],
   "type": "module",
   "scripts": {
-    "start": "npm run dev --workspace=starter-app",
-    "build": "npm run build --workspace=@arctic-ai-ry/tokens && npm run build --workspace=@arctic-ai-ry/ui && npm run build --workspace=starter-app",
+    "start": "node apps/factory/scripts/dev.mjs",
+    "factory": "node apps/factory/scripts/dev.mjs",
+    "factory:api": "npm run dev:api --workspace=@arctic-ai-ry/factory",
+    "starter": "npm run dev --workspace=starter-app",
+    "build": "npm run build --workspace=@arctic-ai-ry/tokens && npm run build --workspace=@arctic-ai-ry/ui && npm run build --workspace=starter-app && npm run build --workspace=@arctic-ai-ry/factory",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "test:coverage": "npm run test:coverage --workspaces --if-present",

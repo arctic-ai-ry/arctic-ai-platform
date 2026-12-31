@@ -59,6 +59,7 @@ flowchart LR
 | [`docs/NONPROFIT_CREDITS.md`](./docs/NONPROFIT_CREDITS.md) | Tracker for GitHub, Microsoft, Google, and Finnish/OSS nonprofit programs.                                                                                            |
 | [`docs/GIT_WORKFLOW.md`](./docs/GIT_WORKFLOW.md)           | 1-page Git & Pull Request cheat sheet for volunteers.                                                                                                                 |
 | [`docs/LOCALIZATION.md`](./docs/LOCALIZATION.md)           | Lightweight `en` / `fi` localization convention (typed dictionaries, `Intl`, tests).                                                                                  |
+| [`apps/factory`](./apps/factory)                           | `@arctic-ai-ry/factory` — local-only (`127.0.0.1`) graphical Software Factory Control Panel (`npm start`).                                                            |
 | [`packages/tokens`](./packages/tokens)                     | `@arctic-ai-ry/tokens` — CSS/JSON tokens built on [`arcai-ai-design-system`](https://github.com/arctic-ai-ry/arcai-ai-design-system/tree/main/tokens) (light & dark). |
 | [`packages/ui`](./packages/ui)                             | `@arctic-ai-ry/ui` — minimal, accessible React primitives built on `@arctic-ai-ry/tokens`.                                                                            |
 | [`templates/starter-app`](./templates/starter-app)         | Reference starter app (TS + Vite + React + Vitest) with an OpenAI-compatible LLM wrapper and mock mode.                                                               |
@@ -101,10 +102,12 @@ npm run lint
 npm test
 ```
 
-To run the starter app locally:
+To launch the local **Software Factory Control Panel** (API on `127.0.0.1:8788` + UI on `http://127.0.0.1:5174/`):
 
 ```bash
 npm start
+# or run the reference starter-app template directly:
+npm run starter
 ```
 
 To inspect `@arctic-ai-ry/ui` components visually in Storybook (light/dark toggle + a11y checks) — or browse the [live Storybook Primitives on GitHub Pages](https://arctic-ai-ry.github.io/arctic-ai-platform/?path=/story/primitives-badge--neutral):

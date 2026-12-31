@@ -14,6 +14,8 @@ describe('factory app inspector', () => {
     const goodApp = join(rootDir, 'demo-pilot');
     mkdirSync(join(goodApp, 'src', 'tests'), { recursive: true });
     mkdirSync(join(goodApp, '.github', 'workflows'), { recursive: true });
+    mkdirSync(join(goodApp, 'node_modules'), { recursive: true });
+    mkdirSync(join(goodApp, '.git'), { recursive: true });
     writeFileSync(
       join(goodApp, 'package.json'),
       JSON.stringify({
@@ -111,5 +113,46 @@ describe('factory app inspector', () => {
     expect(status.stages.tests.ready).toBe(false);
     expect(status.stages.tests.hasSkippedOrFocused).toBe(true);
     expect(status.stages.reviewCi.hasCiWorkflow).toBe(false);
+  });
+
+  it('marks newly scaffolded untouched starter apps as needs work beyond SPEC', async () => {
+    const freshApp = join(rootDir, 'fresh-scaffold');
+    mkdirSync(join(freshApp, 'src', 'tests'), { recursive: true });
+    mkdirSync(join(freshApp, '.github', 'workflows'), { recursive: true });
+    writeFileSync(
+      join(freshApp, 'package.json'),
+      JSON.stringify({
+        name: 'fresh-scaffold',
+        dependencies: { '@arctic-ai-ry/tokens': '^0.1.1', '@arctic-ai-ry/ui': '^0.1.1' },
+        scripts: {
+          typecheck: 'tsc',
+          lint: 'oxlint',
+          'format:check': 'oxfmt',
+          test: 'vitest',
+          build: 'vite',
+        },
+      }),
+    );
+    writeFileSync(join(freshApp, 'SPEC.md'), '# SPEC: Fresh App\n');
+    writeFileSync(
+      join(freshApp, 'project.yaml'),
+      'name: fresh-scaffold\nreview_date: 2027-06-30\n',
+    );
+    writeFileSync(
+      join(freshApp, 'src', 'App.tsx'),
+      'export function App() { return <h1>Arctic AI Starter App</h1>; }\n',
+    );
+    writeFileSync(join(freshApp, 'src', 'tests', 'app.test.tsx'), "it('ok', () => {});\n");
+    writeFileSync(join(freshApp, '.github', 'workflows', 'ci.yml'), 'name: CI\n');
+    writeFileSync(join(freshApp, '.env.example'), 'LLM_MODE=mock\n');
+
+    const status = await inspectApp(rootDir, 'fresh-scaffold');
+    expect(status.stages.spec.ready).toBe(true);
+    expect(status.stages.proto.ready).toBe(false);
+    expect(status.stages.proto.isStarterTemplate).toBe(true);
+    expect(status.stages.tests.ready).toBe(false);
+    expect(status.stages.build.ready).toBe(false);
+    expect(status.stages.reviewCi.ready).toBe(false);
+    expect(status.stages.publish.ready).toBe(false);
   });
 });
