@@ -17,7 +17,7 @@ export const fi = {
     'Paikallisia sovelluksia ei löytynyt. Luo ensimmäinen pilotti "+ Uusi sovellus" -painikkeella.',
   apiOfflineTitle: 'Factory API ei vastaa',
   apiOfflineHint:
-    'Käynnistä `npm run factory:api` toisessa terminaalissa tarkistuksia ja luontia varten.',
+    'Käynnistä `npm run factory`, joka avaa sekä paikallisen API:n että käyttöliittymän.',
   pipelineHeading: '7-vaiheinen valmius',
   stageSpec: 'SPEC & metatiedot',
   stageProto: 'Suunnittelu & Proto',

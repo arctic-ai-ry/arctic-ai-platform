@@ -12,8 +12,7 @@ export const en = {
   localAppsHeading: 'Local apps',
   noAppsFound: 'No local apps found yet. Use "+ New app" to scaffold your first pilot.',
   apiOfflineTitle: 'Factory API not reachable',
-  apiOfflineHint:
-    'Run `npm run factory:api` in another terminal to enable live inspection, scaffolding, and check runs.',
+  apiOfflineHint: 'Run `npm run factory` to start both the local API and UI together.',
   pipelineHeading: '7-Stage Readiness',
   stageSpec: 'SPEC & Metadata',
   stageProto: 'Design & Proto',

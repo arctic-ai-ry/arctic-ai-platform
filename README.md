@@ -101,10 +101,12 @@ npm run lint
 npm test
 ```
 
-To run the starter app locally:
+To launch the local **Software Factory Control Panel** (API on `127.0.0.1:8788` + UI on `http://127.0.0.1:5174/`):
 
 ```bash
 npm start
+# or run the reference starter-app template directly:
+npm run starter
 ```
 
 To inspect `@arctic-ai-ry/ui` components visually in Storybook (light/dark toggle + a11y checks) — or browse the [live Storybook Primitives on GitHub Pages](https://arctic-ai-ry.github.io/arctic-ai-platform/?path=/story/primitives-badge--neutral):
