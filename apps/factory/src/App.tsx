@@ -233,27 +233,37 @@ export function App() {
           key: 'proto',
           label: `3. ${t.stageProto}`,
           ready: snapshot.stages.proto.ready,
-          detail: `@arctic-ai-ry/tokens + ui`,
+          detail: snapshot.stages.proto.isStarterTemplate
+            ? 'Starter template untouched'
+            : '@arctic-ai-ry/tokens + ui',
         },
         {
           key: 'tests',
           label: `4. ${t.stageTests}`,
           ready: snapshot.stages.tests.ready,
-          detail: `${snapshot.stages.tests.testFileCount} test file(s)${
-            snapshot.stages.tests.hasSkippedOrFocused ? ' · skipped!' : ''
-          }`,
+          detail: snapshot.stages.proto.isStarterTemplate
+            ? `${snapshot.stages.tests.testFileCount} starter test(s) — add feature tests`
+            : `${snapshot.stages.tests.testFileCount} test file(s)${
+                snapshot.stages.tests.hasSkippedOrFocused ? ' · skipped!' : ''
+              }`,
         },
         {
           key: 'build',
           label: `5. ${t.stageBuild}`,
           ready: snapshot.stages.build.ready,
-          detail: `${snapshot.stages.build.scripts.length} npm scripts`,
+          detail: snapshot.stages.build.hasNodeModules
+            ? `${snapshot.stages.build.scripts.length} npm scripts`
+            : 'Run npm install first',
         },
         {
           key: 'review',
           label: `6. ${t.stageReview}`,
           ready: snapshot.stages.reviewCi.ready,
-          detail: snapshot.stages.reviewCi.hasCiWorkflow ? 'ci.yml present' : 'missing ci.yml',
+          detail: !snapshot.stages.reviewCi.hasGit
+            ? 'Run git init first'
+            : snapshot.stages.reviewCi.hasCiWorkflow
+              ? 'git + ci.yml present'
+              : 'missing ci.yml',
         },
         {
           key: 'publish',

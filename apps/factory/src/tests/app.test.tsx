@@ -22,10 +22,20 @@ const MOCK_STATUS = {
   owner: '@sz1521',
   stages: {
     spec: { ready: true, hasSpec: true, hasProjectYaml: true, hasPlaceholders: false },
-    proto: { ready: true, usesTokens: true, usesUi: true, hasAppEntry: true },
+    proto: {
+      ready: true,
+      usesTokens: true,
+      usesUi: true,
+      hasAppEntry: true,
+      isStarterTemplate: false,
+    },
     tests: { ready: true, testFileCount: 11, hasSkippedOrFocused: false },
-    build: { ready: true, scripts: ['build', 'format:check', 'lint', 'test', 'typecheck'] },
-    reviewCi: { ready: true, hasCiWorkflow: true },
+    build: {
+      ready: true,
+      hasNodeModules: true,
+      scripts: ['build', 'format:check', 'lint', 'test', 'typecheck'],
+    },
+    reviewCi: { ready: true, hasGit: true, hasCiWorkflow: true },
     publish: { ready: true, tier: 'sandbox', reviewDate: '2027-06-30', hasEnvExample: true },
   },
 };

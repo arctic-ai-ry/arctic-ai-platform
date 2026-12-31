@@ -30,6 +30,7 @@ export interface AppStageSnapshot {
       usesTokens: boolean;
       usesUi: boolean;
       hasAppEntry: boolean;
+      isStarterTemplate: boolean;
     };
     tests: {
       ready: boolean;
@@ -38,10 +39,12 @@ export interface AppStageSnapshot {
     };
     build: {
       ready: boolean;
+      hasNodeModules: boolean;
       scripts: string[];
     };
     reviewCi: {
       ready: boolean;
+      hasGit: boolean;
       hasCiWorkflow: boolean;
     };
     publish: {
@@ -172,7 +175,9 @@ export async function inspectApp(appsRoot: string, appId: string): Promise<AppSt
 
   const usesTokens = '@arctic-ai-ry/tokens' in deps;
   const usesUi = '@arctic-ai-ry/ui' in deps;
-  const hasAppEntry = existsSync(join(appDir, 'src', 'App.tsx'));
+  const appEntryText = readTextIfExists(join(appDir, 'src', 'App.tsx'));
+  const hasAppEntry = appEntryText !== null;
+  const isStarterTemplate = appEntryText !== null && appEntryText.includes('Arctic AI Starter App');
 
   const testFiles = collectTestFiles(join(appDir, 'src'));
   const hasSkippedOrFocused = testFiles.some((file) => {
@@ -186,12 +191,22 @@ export async function inspectApp(appsRoot: string, appId: string): Promise<AppSt
       : {};
   const scripts = Object.keys(scriptsObj).sort();
   const hasAllBuildScripts = REQUIRED_BUILD_SCRIPTS.every((name) => name in scriptsObj);
+  const hasNodeModules = existsSync(join(appDir, 'node_modules'));
 
+  const hasGit = existsSync(join(appDir, '.git'));
   const hasCiWorkflow = existsSync(join(appDir, '.github', 'workflows', 'ci.yml'));
   const hasEnvExample = existsSync(join(appDir, '.env.example'));
   const tier = parseYamlField(projectYaml, 'tier') ?? 'sandbox';
   const owner = parseYamlField(projectYaml, 'owner') ?? 'TBD';
   const reviewDate = parseYamlField(projectYaml, 'review_date');
+
+  const specReady = hasSpec && hasProjectYaml && !hasPlaceholders;
+  const protoReady = usesTokens && usesUi && hasAppEntry && !isStarterTemplate;
+  const testsReady = testFiles.length > 0 && !hasSkippedOrFocused && !isStarterTemplate;
+  const buildReady = hasAllBuildScripts && hasNodeModules;
+  const reviewCiReady = hasCiWorkflow && hasGit;
+  const publishReady =
+    hasEnvExample && reviewDate !== null && specReady && protoReady && buildReady && reviewCiReady;
 
   return {
     id: appId,
@@ -202,32 +217,35 @@ export async function inspectApp(appsRoot: string, appId: string): Promise<AppSt
     owner,
     stages: {
       spec: {
-        ready: hasSpec && hasProjectYaml && !hasPlaceholders,
+        ready: specReady,
         hasSpec,
         hasProjectYaml,
         hasPlaceholders,
       },
       proto: {
-        ready: usesTokens && usesUi && hasAppEntry,
+        ready: protoReady,
         usesTokens,
         usesUi,
         hasAppEntry,
+        isStarterTemplate,
       },
       tests: {
-        ready: testFiles.length > 0 && !hasSkippedOrFocused,
+        ready: testsReady,
         testFileCount: testFiles.length,
         hasSkippedOrFocused,
       },
       build: {
-        ready: hasAllBuildScripts,
+        ready: buildReady,
+        hasNodeModules,
         scripts,
       },
       reviewCi: {
-        ready: hasCiWorkflow,
+        ready: reviewCiReady,
+        hasGit,
         hasCiWorkflow,
       },
       publish: {
-        ready: hasEnvExample && reviewDate !== null,
+        ready: publishReady,
         tier,
         reviewDate,
         hasEnvExample,
