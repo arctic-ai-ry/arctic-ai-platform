@@ -54,7 +54,7 @@ const STAGES: Stage[] = [
     lane: 'agent',
     label: { en: 'Design / Proto', fi: 'Suunnittelu / Proto' },
     summary: {
-      en: 'Scaffold from starter-app and prototype UI using @arctic-ai-ry/tokens and @arctic-ai-ry/ui primitives.',
+      en: 'Start from starter-app and prototype UI using @arctic-ai-ry/tokens and @arctic-ai-ry/ui primitives.',
       fi: 'Luo projekti starter-app-pohjasta käyttäen @arctic-ai-ry/tokens ja @arctic-ai-ry/ui -komponentteja.',
     },
     artifact: 'templates/starter-app',
@@ -130,7 +130,7 @@ const COPY = {
     subtitle: 'Platform status, 7-stage workflow, and live @arctic-ai-ry/ui components.',
     bannerTitle: 'Stage 3 Grounded AI Agent · Mock-Mode CI',
     bannerBody:
-      'Human-in-the-loop workflow powered by AGENTS.md, SPEC.md, reusable GitHub Actions, and synthetic mock tests. Apps scaffold at Stage 1 (LLM) by default.',
+      'Human-in-the-loop workflow powered by AGENTS.md, SPEC.md, reusable GitHub Actions, and synthetic mock tests. New apps start at Stage 1 (LLM) by default.',
     statusHeading: 'Platform & Pilot Status',
     workflowHeading: 'Interactive 7-Stage Workflow',
     workflowSubtitle: 'Filter by responsibility lane and click any stage to inspect its gate.',
@@ -242,7 +242,7 @@ function FactoryOverviewPage() {
             headerAside={<Badge tone="success">live local</Badge>}
           >
             <div className="flex flex-wrap gap-2">
-              <Badge tone="info">scaffold · inspect · run</Badge>
+              <Badge tone="info">create · inspect · run</Badge>
               <Badge tone="neutral">en / fi</Badge>
               <Badge tone="neutral">22 tests</Badge>
             </div>
