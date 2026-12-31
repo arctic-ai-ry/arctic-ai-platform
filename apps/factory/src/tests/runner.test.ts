@@ -79,4 +79,33 @@ describe('factory allowlisted action runner', () => {
     releaseRun();
     await runner.waitForRun(first.id);
   });
+
+  it('releases activeRunByApp and emits done when an executor throws unexpectedly', async () => {
+    let callCount = 0;
+    const flakyExecutor: CommandExecutor = async () => {
+      callCount += 1;
+      if (callCount === 1) {
+        throw new Error('spawn ENOENT');
+      }
+      return { exitCode: 0 };
+    };
+
+    const runner = createActionRunner({ executor: flakyExecutor });
+    const first = runner.startRun('demo-pilot', '/tmp/demo-pilot', 'typecheck');
+
+    let doneStatus: string | undefined;
+    const unsubscribe = runner.subscribe(first.id, (event) => {
+      if (event.type === 'done') doneStatus = event.status;
+    });
+
+    const failed = await runner.waitForRun(first.id);
+    unsubscribe();
+
+    expect(failed?.status).toBe('failed');
+    expect(doneStatus).toBe('failed');
+
+    const second = runner.startRun('demo-pilot', '/tmp/demo-pilot', 'typecheck');
+    const passed = await runner.waitForRun(second.id);
+    expect(passed?.status).toBe('passed');
+  });
 });

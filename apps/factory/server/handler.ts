@@ -148,7 +148,8 @@ export function createFactoryHandler(options: FactoryHandlerOptions) {
         return { status: 200, body: { status } };
       } catch (err) {
         const message = err instanceof Error ? err.message : 'App not found.';
-        return { status: 404, body: { error: message } };
+        const status = /escapes the configured workspace root/i.test(message) ? 403 : 404;
+        return { status, body: { error: message } };
       }
     }
 
@@ -163,7 +164,13 @@ export function createFactoryHandler(options: FactoryHandlerOptions) {
         return { status: 400, body: { error: 'Invalid app slug.' } };
       }
 
-      const appDir = resolveSafeAppDir(options.appsRoot, rawId);
+      let appDir: string;
+      try {
+        appDir = resolveSafeAppDir(options.appsRoot, rawId);
+      } catch (err) {
+        const message = err instanceof Error ? err.message : 'Forbidden app path.';
+        return { status: 403, body: { error: message } };
+      }
       if (!existsSync(appDir)) {
         return { status: 404, body: { error: `App "${rawId}" not found.` } };
       }

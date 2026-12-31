@@ -16,4 +16,4 @@ jobs:
   ci:
     uses: arctic-ai-ry/arctic-ai-platform/.github/workflows/reusable-ci-node.yml@main
     with:
-      node-version: '22'
+      node-version: '24'

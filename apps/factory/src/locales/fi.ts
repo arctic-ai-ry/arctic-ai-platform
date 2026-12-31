@@ -75,4 +75,7 @@ export const fi = {
   persistenceSqlitePostgres: 'SQLite / D1 / EU Postgres',
   persistenceCustom: 'Muu / Oma…',
   errorTitle: 'Virhe',
+  statusRunning: 'käynnissä',
+  statusPassed: 'läpi',
+  statusFailed: 'epäonnistui',
 } satisfies Messages;

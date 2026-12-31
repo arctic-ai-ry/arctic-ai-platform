@@ -63,6 +63,7 @@ jobs:
           npm run typecheck
           npm run lint
           npm run format:check
+          npm run check:gates
           npm test
 
       - name: Publish @arctic-ai-ry/tokens

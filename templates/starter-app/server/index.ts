@@ -35,35 +35,46 @@ function readBody(req: IncomingMessage): Promise<string> {
 const port = Number(process.env.API_PORT || DEFAULT_PORT);
 
 const server = createServer(async (req, res) => {
-  const url = new URL(req.url ?? '/', `http://localhost:${port}`);
-  let body = '';
+  try {
+    const url = new URL(req.url ?? '/', `http://localhost:${port}`);
+    let body = '';
 
-  if (req.method === 'POST') {
-    try {
-      body = await readBody(req);
-    } catch (err) {
-      const tooLarge = err instanceof Error && err.message === 'PAYLOAD_TOO_LARGE';
-      res.writeHead(tooLarge ? 413 : 400, { 'Content-Type': 'application/json' });
-      res.end(
-        JSON.stringify({
-          error: tooLarge ? 'Request payload too large.' : 'Failed to read request body.',
-        }),
-      );
-      return;
+    if (req.method === 'POST') {
+      try {
+        body = await readBody(req);
+      } catch (err) {
+        const tooLarge = err instanceof Error && err.message === 'PAYLOAD_TOO_LARGE';
+        res.writeHead(tooLarge ? 413 : 400, { 'Content-Type': 'application/json' });
+        res.end(
+          JSON.stringify({
+            error: tooLarge ? 'Request payload too large.' : 'Failed to read request body.',
+          }),
+        );
+        return;
+      }
+    }
+
+    const response = await handleGenerateRequest({
+      method: req.method ?? 'GET',
+      path: url.pathname,
+      body,
+      contentType:
+        typeof req.headers['content-type'] === 'string' ? req.headers['content-type'] : '',
+      origin: typeof req.headers.origin === 'string' ? req.headers.origin : undefined,
+      host: typeof req.headers.host === 'string' ? req.headers.host : '',
+    });
+
+    res.writeHead(response.status, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(response.body));
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Unexpected server error.';
+    if (!res.headersSent) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: message }));
+    } else if (!res.writableEnded) {
+      res.end();
     }
   }
-
-  const response = await handleGenerateRequest({
-    method: req.method ?? 'GET',
-    path: url.pathname,
-    body,
-    contentType: typeof req.headers['content-type'] === 'string' ? req.headers['content-type'] : '',
-    origin: typeof req.headers.origin === 'string' ? req.headers.origin : undefined,
-    host: typeof req.headers.host === 'string' ? req.headers.host : undefined,
-  });
-
-  res.writeHead(response.status, { 'Content-Type': 'application/json' });
-  res.end(JSON.stringify(response.body));
 });
 
 server.listen(port, '127.0.0.1', () => {

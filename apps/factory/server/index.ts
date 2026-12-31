@@ -96,8 +96,14 @@ const server = createServer(async (req, res) => {
         return;
       }
 
+      const safeWrite = (payload: string) => {
+        if (!res.destroyed && !res.writableEnded) {
+          res.write(payload);
+        }
+      };
+
       const heartbeat = setInterval(() => {
-        res.write(': heartbeat\n\n');
+        safeWrite(': heartbeat\n\n');
       }, 15_000);
 
       const cleanup = () => {
@@ -106,13 +112,15 @@ const server = createServer(async (req, res) => {
       };
 
       const unsubscribe = handleRequest.runner.subscribe(runId, (event) => {
-        res.write(`data: ${JSON.stringify(event)}\n\n`);
+        safeWrite(`data: ${JSON.stringify(event)}\n\n`);
         if (event.type === 'done') {
           cleanup();
-          res.end();
+          if (!res.writableEnded) {
+            res.end();
+          }
         }
       });
-      req.on('close', cleanup);
+      res.on('close', cleanup);
       return;
     }
 
@@ -146,8 +154,10 @@ const server = createServer(async (req, res) => {
     const message = err instanceof Error ? err.message : 'Unexpected Factory API error.';
     if (!res.headersSent) {
       res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: message }));
+    } else if (!res.writableEnded) {
+      res.end();
     }
-    res.end(JSON.stringify({ error: message }));
   }
 });
 

@@ -1,7 +1,21 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+
+vi.mock('../../server/security', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../server/security')>();
+  return {
+    ...actual,
+    resolveSafeAppDir: (appsRoot: string, slug: string) => {
+      if (slug === 'escaped-app') {
+        throw new Error(`Symlink "${slug}" escapes the configured workspace root.`);
+      }
+      return actual.resolveSafeAppDir(appsRoot, slug);
+    },
+  };
+});
+
 import { createFactoryHandler } from '../../server/handler';
 
 describe('createFactoryHandler (Phase 1 API)', () => {
@@ -149,5 +163,20 @@ describe('createFactoryHandler (Phase 1 API)', () => {
     const handler = createFactoryHandler({ appsRoot: rootDir });
     const res = await handler({ method: 'GET', path: '/api/apps', host: 'evil.example' });
     expect(res.status).toBe(403);
+  });
+
+  it('returns 403 on GET /status and POST /run when an app symlink escapes appsRoot', async () => {
+    const handler = createFactoryHandler({ appsRoot: rootDir });
+
+    const statusRes = await handler({ method: 'GET', path: '/api/apps/escaped-app/status' });
+    expect(statusRes.status).toBe(403);
+
+    const runRes = await handler({
+      method: 'POST',
+      path: '/api/apps/escaped-app/run',
+      origin: 'http://127.0.0.1:5174',
+      body: JSON.stringify({ action: 'typecheck' }),
+    });
+    expect(runRes.status).toBe(403);
   });
 });

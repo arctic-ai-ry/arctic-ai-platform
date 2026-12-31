@@ -244,7 +244,7 @@ function FactoryOverviewPage() {
             <div className="flex flex-wrap gap-2">
               <Badge tone="info">create · inspect · run</Badge>
               <Badge tone="neutral">en / fi</Badge>
-              <Badge tone="neutral">22 tests</Badge>
+              <Badge tone="neutral">29 tests</Badge>
             </div>
           </Card>
 

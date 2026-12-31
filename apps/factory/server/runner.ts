@@ -87,9 +87,13 @@ function killProcessTree(pid: number | undefined) {
     spawnSync('taskkill', ['/T', '/F', '/PID', String(pid)], { stdio: 'ignore', shell: false });
   } else {
     try {
-      process.kill(pid, 'SIGTERM');
+      process.kill(-pid, 'SIGTERM');
     } catch {
-      // Process already exited.
+      try {
+        process.kill(pid, 'SIGTERM');
+      } catch {
+        // Process already exited.
+      }
     }
   }
 }
@@ -107,6 +111,7 @@ function defaultNpmExecutor(
     const child = spawn(command, spawnArgs, {
       cwd,
       shell: false,
+      detached: !isWin,
       env: buildSafeChildEnv(process.env),
       stdio: ['ignore', 'pipe', 'pipe'],
     });
@@ -201,29 +206,34 @@ export function createActionRunner(options: ActionRunnerOptions = {}) {
       // Yield once so subscribers attached immediately after startRun receive initial output.
       await Promise.resolve();
       let exitCode = 0;
-      for (const step of steps) {
-        const args = step === 'test' ? ['test'] : ['run', step];
-        appendLog(`$ npm ${args.join(' ')}\n`);
-        const res = await executor(appDir, args, appendLog);
-        if (res.exitCode !== 0) {
-          exitCode = res.exitCode;
-          break;
+      try {
+        for (const step of steps) {
+          const args = step === 'test' ? ['test'] : ['run', step];
+          appendLog(`$ npm ${args.join(' ')}\n`);
+          const res = await executor(appDir, args, appendLog);
+          if (res.exitCode !== 0) {
+            exitCode = res.exitCode;
+            break;
+          }
         }
+      } catch (err) {
+        exitCode = 1;
+        appendLog(`${err instanceof Error ? err.message : 'Unexpected runner error.'}\n`);
+      } finally {
+        const finishedMs = Date.now();
+        activeRunByApp.delete(appId);
+        record.exitCode = exitCode;
+        record.status = exitCode === 0 ? 'passed' : 'failed';
+        record.finishedAt = new Date(finishedMs).toISOString();
+        record.durationMs = finishedMs - startedMs;
+        emit(id, {
+          type: 'done',
+          status: record.status,
+          exitCode,
+          durationMs: record.durationMs,
+        });
+        listeners.delete(id);
       }
-
-      const finishedMs = Date.now();
-      activeRunByApp.delete(appId);
-      record.exitCode = exitCode;
-      record.status = exitCode === 0 ? 'passed' : 'failed';
-      record.finishedAt = new Date(finishedMs).toISOString();
-      record.durationMs = finishedMs - startedMs;
-      emit(id, {
-        type: 'done',
-        status: record.status,
-        exitCode,
-        durationMs: record.durationMs,
-      });
-      listeners.delete(id);
       return record;
     })();
 
