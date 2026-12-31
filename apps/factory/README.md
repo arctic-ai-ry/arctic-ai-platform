@@ -32,6 +32,7 @@ Press `Ctrl+C` once to stop both processes cleanly.
 | ------------------ | ------------------------------------- | -------------------------------------------------------- |
 | `FACTORY_APPS_DIR` | Parent folder of `arctic-ai-platform` | Directory scanned for sibling app repos and new projects |
 | `FACTORY_API_PORT` | `8788`                                | Local API port bound strictly to `127.0.0.1`             |
+| `FACTORY_UI_PORT`  | `5174`                                | Local UI port (also pinned in CSRF `Origin` checks)      |
 
 ## Security & Trust Model
 

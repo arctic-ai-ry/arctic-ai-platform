@@ -19,15 +19,16 @@ Provide a **local-only** (`127.0.0.1`) graphical control panel for Arctic AI mem
 
 - **Data types used:** Local repository metadata (`SPEC.md`, `project.yaml`, `package.json`, test counts, allowlisted command output). Synthetic temp directories only in tests.
 - **PII / confidential data:** `None`.
-- **Loopback & CSRF boundary:** Server binds strictly to `127.0.0.1`; mutating requests (`POST`, `DELETE`) require `Origin` matching `http://127.0.0.1:*` or `http://localhost:*`.
-- **Path containment:** Every `appId` matches `^[a-z0-9][a-z0-9-]{1,48}$` and resolves strictly inside the configured `FACTORY_APPS_DIR` (blocks `..`, absolute paths, and symlink escapes).
-- **Action allowlist:** Only fixed actions (`typecheck`, `lint`, `format`, `format:check`, `test`, `build`, `all`) are accepted.
+- **Loopback & CSRF boundary:** Server binds strictly to `127.0.0.1`; all requests require a loopback `Host` header, and mutating requests (`POST`, `DELETE`) require `Origin` matching `http://127.0.0.1:<FACTORY_UI_PORT>` or `http://localhost:<FACTORY_UI_PORT>` (default `5174`).
+- **Path containment:** Every `appId` matches `^[a-z0-9][a-z0-9-]{1,48}$` and is `realpathSync`-verified strictly inside the configured `FACTORY_APPS_DIR` (blocks `..`, absolute paths, and symlink escapes).
+- **Action allowlist:** Only fixed actions (`typecheck`, `lint`, `format`, `format:check`, `test`, `build`, `all`) are accepted; child processes receive a minimal allowlisted environment (`CI=true`, `NO_COLOR=1`, `LLM_MODE=mock`).
 
-## 4. API Contract (Phase 1 Core)
+## 4. API Contract
 
-- `GET /api/apps` — lists valid app directories inside `FACTORY_APPS_DIR` (excluding `arctic-ai-platform` itself and hidden folders) with summary metadata.
-- `GET /api/apps/:id/status` — inspects `<FACTORY_APPS_DIR>/<id>` read-only and returns a 7-stage readiness snapshot (`ideaSpec`, `proto`, `tests`, `build`, `reviewCi`, `publish`).
-- Phase 2 adds `POST /api/apps` (scaffold) and `POST /api/apps/:id/run` + SSE log stream.
+- `GET /api/apps` — lists valid app directories inside `FACTORY_APPS_DIR` (excluding the platform repo by realpath and hidden folders) with summary metadata.
+- `GET /api/apps/:id/status` — inspects `<FACTORY_APPS_DIR>/<id>` read-only and returns a readiness snapshot (`stages.spec`, `proto`, `tests`, `build`, `reviewCi`, `publish`).
+- `POST /api/apps` — creates a new local app from `templates/starter-app` (skipping `.env*` except `.env.example`) with validated `SPEC.md` and `project.yaml`.
+- `POST /api/apps/:id/run`, `GET /api/runs/:id`, `GET /api/runs/:id/stream` — starts a single allowlisted check run per app with SSE streaming and polling fallback.
 
 ## 5. UI Sketch & Design Tokens (Phase 3)
 

@@ -50,6 +50,8 @@ export function App() {
   const [runsByApp, setRunsByApp] = useState<Record<string, AppRunViewState>>({});
   const [copied, setCopied] = useState(false);
   const eventSourcesRef = useRef<Record<string, EventSource>>({});
+  const pollTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  const activeRunIdsRef = useRef<Record<string, string>>({});
   const selectedAppIdRef = useRef<string>('');
   const offlineHintRef = useRef<string>(t.apiOfflineHint);
 
@@ -153,9 +155,13 @@ export function App() {
 
   useEffect(() => {
     const sources = eventSourcesRef.current;
+    const timers = pollTimersRef.current;
     return () => {
       for (const stream of Object.values(sources)) {
         stream.close();
+      }
+      for (const timer of Object.values(timers)) {
+        clearTimeout(timer);
       }
     };
   }, []);
@@ -165,6 +171,10 @@ export function App() {
     if (!targetAppId) return;
     eventSourcesRef.current[targetAppId]?.close();
     delete eventSourcesRef.current[targetAppId];
+    if (pollTimersRef.current[targetAppId]) {
+      clearTimeout(pollTimersRef.current[targetAppId]);
+      delete pollTimersRef.current[targetAppId];
+    }
     setApiError(null);
     setRunsByApp((prev) => ({
       ...prev,
@@ -190,11 +200,13 @@ export function App() {
 
     try {
       const run = await triggerAppAction(targetAppId, action);
+      activeRunIdsRef.current[targetAppId] = run.id;
       if (typeof EventSource !== 'undefined') {
         const stream = new EventSource(`/api/runs/${encodeURIComponent(run.id)}/stream`);
         eventSourcesRef.current[targetAppId] = stream;
 
         stream.onmessage = (event) => {
+          if (activeRunIdsRef.current[targetAppId] !== run.id) return;
           let parsed: { type: 'log'; chunk: string } | { type: 'done'; status: RunStatus } | null =
             null;
           try {
@@ -217,22 +229,29 @@ export function App() {
           stream.close();
           delete eventSourcesRef.current[targetAppId];
           const pollUntilDone = async (attemptsLeft: number): Promise<void> => {
+            if (activeRunIdsRef.current[targetAppId] !== run.id) return;
             try {
               const latest = await fetchRunStatus(run.id);
+              if (activeRunIdsRef.current[targetAppId] !== run.id) return;
               updateAppRun({ status: latest.status, logs: latest.logs });
               if (latest.status === 'running' && attemptsLeft > 0) {
-                setTimeout(() => void pollUntilDone(attemptsLeft - 1), 1000);
+                pollTimersRef.current[targetAppId] = setTimeout(
+                  () => void pollUntilDone(attemptsLeft - 1),
+                  2000,
+                );
               } else {
+                delete pollTimersRef.current[targetAppId];
                 if (latest.status === 'running') {
                   updateAppRun({ status: 'failed' });
                 }
                 void loadStatus(targetAppId);
               }
             } catch {
+              delete pollTimersRef.current[targetAppId];
               updateAppRun({ status: 'failed' });
             }
           };
-          void pollUntilDone(60);
+          void pollUntilDone(150);
         };
       } else {
         updateAppRun({ status: run.status, logs: run.logs });
@@ -620,7 +639,12 @@ export function App() {
                             : 'info'
                       }
                     >
-                      {activeAction}: {runStatus}
+                      {activeAction}:{' '}
+                      {runStatus === 'passed'
+                        ? t.statusPassed
+                        : runStatus === 'failed'
+                          ? t.statusFailed
+                          : t.statusRunning}
                     </Badge>
                   )
                 }

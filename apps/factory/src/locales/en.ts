@@ -69,6 +69,9 @@ export const en = {
   persistenceSqlitePostgres: 'SQLite / D1 / EU Postgres',
   persistenceCustom: 'Custom…',
   errorTitle: 'Error',
+  statusRunning: 'running',
+  statusPassed: 'passed',
+  statusFailed: 'failed',
 } as const;
 
 export type MessageKey = keyof typeof en;

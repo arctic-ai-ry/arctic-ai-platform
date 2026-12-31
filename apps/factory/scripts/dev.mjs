@@ -13,7 +13,11 @@ function killTree(child) {
       shell: false,
     });
   } else {
-    child.kill('SIGTERM');
+    try {
+      process.kill(-child.pid, 'SIGTERM');
+    } catch {
+      child.kill('SIGTERM');
+    }
   }
 }
 
@@ -22,6 +26,7 @@ function spawnChild(label, command, args) {
     cwd: factoryDir,
     stdio: 'inherit',
     shell: false,
+    detached: !isWin,
   });
   child.once('error', (err) => {
     console.error(`[factory:${label}] failed to start:`, err.message);

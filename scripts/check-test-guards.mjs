@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -75,14 +75,13 @@ export function scanDirectory(rootDir) {
   const findings = [];
 
   function walk(dir) {
-    for (const entry of readdirSync(dir)) {
-      if (IGNORED_DIRS.has(entry)) continue;
-      const fullPath = join(dir, entry);
-      const stat = statSync(fullPath);
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (IGNORED_DIRS.has(entry.name)) continue;
+      const fullPath = join(dir, entry.name);
 
-      if (stat.isDirectory()) {
+      if (entry.isDirectory()) {
         walk(fullPath);
-      } else if (TEST_FILE_PATTERN.test(entry)) {
+      } else if (entry.isFile() && TEST_FILE_PATTERN.test(entry.name)) {
         const content = readFileSync(fullPath, 'utf8');
         findings.push(...scanContent(content, relative(rootDir, fullPath)));
       }
