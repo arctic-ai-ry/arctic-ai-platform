@@ -9,6 +9,9 @@ export interface ApiRequest {
   method: string;
   path: string;
   body?: string;
+  contentType?: string;
+  origin?: string;
+  host?: string;
 }
 
 export interface ApiResponse {
@@ -17,6 +20,23 @@ export interface ApiResponse {
 }
 
 const MAX_BODY_BYTES = 32_768;
+
+function isLoopbackHost(host: string): boolean {
+  const normalized = host.trim().toLowerCase().replace(/:\d+$/, '');
+  return normalized === '127.0.0.1' || normalized === 'localhost';
+}
+
+function isLoopbackOrigin(origin: string): boolean {
+  try {
+    const parsed = new URL(origin);
+    return (
+      parsed.protocol === 'http:' &&
+      (parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost')
+    );
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Framework-free handler for `POST /api/generate`.
@@ -35,6 +55,24 @@ export async function handleGenerateRequest(
 
   if (req.method !== 'POST') {
     return { status: 405, body: { error: 'Method not allowed. Use POST.' } };
+  }
+
+  if (req.host !== undefined && !isLoopbackHost(req.host)) {
+    return { status: 403, body: { error: 'Forbidden: non-local Host header.' } };
+  }
+
+  if (req.origin !== undefined && !isLoopbackOrigin(req.origin)) {
+    return { status: 403, body: { error: 'Forbidden: cross-origin requests are not allowed.' } };
+  }
+
+  if (
+    req.contentType !== undefined &&
+    !req.contentType.toLowerCase().includes('application/json')
+  ) {
+    return {
+      status: 415,
+      body: { error: 'Unsupported Media Type: Content-Type must be application/json.' },
+    };
   }
 
   const rawBody = req.body ?? '';

@@ -42,77 +42,93 @@ const appsRoot = resolve(
 const handleRequest = createFactoryHandler({ appsRoot });
 
 const server = createServer(async (req, res) => {
-  const url = new URL(req.url ?? '/', `http://127.0.0.1:${port}`);
-  const origin = typeof req.headers.origin === 'string' ? req.headers.origin : undefined;
+  try {
+    const url = new URL(req.url ?? '/', `http://127.0.0.1:${port}`);
+    const origin = typeof req.headers.origin === 'string' ? req.headers.origin : undefined;
 
-  const streamMatch = url.pathname.match(RUN_STREAM_ROUTE);
-  if (streamMatch && req.method === 'GET') {
-    const runId = decodeURIComponent(streamMatch[1] ?? '');
-    const existing = handleRequest.runner.getRun(runId);
-    if (!existing) {
-      res.writeHead(404, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: 'Run not found.' }));
-      return;
-    }
-
-    res.writeHead(200, {
-      'Content-Type': 'text/event-stream',
-      'Cache-Control': 'no-cache',
-      Connection: 'keep-alive',
-    });
-
-    if (existing.logs) {
-      res.write(`data: ${JSON.stringify({ type: 'log', chunk: existing.logs })}\n\n`);
-    }
-    if (existing.status !== 'running') {
-      res.write(
-        `data: ${JSON.stringify({
-          type: 'done',
-          status: existing.status,
-          exitCode: existing.exitCode ?? 0,
-          durationMs: existing.durationMs ?? 0,
-        })}\n\n`,
-      );
-      res.end();
-      return;
-    }
-
-    const unsubscribe = handleRequest.runner.subscribe(runId, (event) => {
-      res.write(`data: ${JSON.stringify(event)}\n\n`);
-      if (event.type === 'done') {
-        unsubscribe();
-        res.end();
+    const streamMatch = url.pathname.match(RUN_STREAM_ROUTE);
+    if (streamMatch && req.method === 'GET') {
+      let runId = '';
+      try {
+        runId = decodeURIComponent(streamMatch[1] ?? '');
+      } catch {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Invalid run identifier.' }));
+        return;
       }
-    });
-    req.on('close', unsubscribe);
-    return;
-  }
 
-  let body = '';
-  if (req.method === 'POST' || req.method === 'PATCH') {
-    try {
-      body = await readBody(req);
-    } catch (err) {
-      const tooLarge = err instanceof Error && err.message === 'PAYLOAD_TOO_LARGE';
-      res.writeHead(tooLarge ? 413 : 400, { 'Content-Type': 'application/json' });
-      res.end(
-        JSON.stringify({
-          error: tooLarge ? 'Request payload too large.' : 'Failed to read request body.',
-        }),
-      );
+      const existing = handleRequest.runner.getRun(runId);
+      if (!existing) {
+        res.writeHead(404, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Run not found.' }));
+        return;
+      }
+
+      res.writeHead(200, {
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache',
+        Connection: 'keep-alive',
+      });
+
+      if (existing.logs) {
+        res.write(`data: ${JSON.stringify({ type: 'log', chunk: existing.logs })}\n\n`);
+      }
+      if (existing.status !== 'running') {
+        res.write(
+          `data: ${JSON.stringify({
+            type: 'done',
+            status: existing.status,
+            exitCode: existing.exitCode ?? 0,
+            durationMs: existing.durationMs ?? 0,
+          })}\n\n`,
+        );
+        res.end();
+        return;
+      }
+
+      const unsubscribe = handleRequest.runner.subscribe(runId, (event) => {
+        res.write(`data: ${JSON.stringify(event)}\n\n`);
+        if (event.type === 'done') {
+          unsubscribe();
+          res.end();
+        }
+      });
+      req.on('close', unsubscribe);
       return;
     }
+
+    let body = '';
+    if (req.method === 'POST' || req.method === 'PATCH') {
+      try {
+        body = await readBody(req);
+      } catch (err) {
+        const tooLarge = err instanceof Error && err.message === 'PAYLOAD_TOO_LARGE';
+        res.writeHead(tooLarge ? 413 : 400, { 'Content-Type': 'application/json' });
+        res.end(
+          JSON.stringify({
+            error: tooLarge ? 'Request payload too large.' : 'Failed to read request body.',
+          }),
+        );
+        return;
+      }
+    }
+
+    const response = await handleRequest({
+      method: req.method ?? 'GET',
+      path: `${url.pathname}${url.search}`,
+      origin,
+      body,
+    });
+
+    res.writeHead(response.status, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(response.body));
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Unexpected Factory API error.';
+    if (!res.headersSent) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+    }
+    res.end(JSON.stringify({ error: message }));
   }
-
-  const response = await handleRequest({
-    method: req.method ?? 'GET',
-    path: `${url.pathname}${url.search}`,
-    origin,
-    body,
-  });
-
-  res.writeHead(response.status, { 'Content-Type': 'application/json' });
-  res.end(JSON.stringify(response.body));
 });
 
 server.listen(port, '127.0.0.1', () => {

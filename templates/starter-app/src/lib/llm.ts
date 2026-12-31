@@ -23,6 +23,10 @@ export interface LlmConfig {
   apiKey?: string;
   /** Force `'mock'` or `'live'` mode. Defaults to `'mock'` if no API key is configured. */
   mode: LlmMode;
+  /** Maximum output tokens for live calls (FinOps safeguard). Defaults to 1024. */
+  maxTokens?: number;
+  /** Request timeout in milliseconds for live calls. Defaults to 30000. */
+  timeoutMs?: number;
 }
 
 export interface LlmResult {
@@ -40,6 +44,7 @@ export interface ChatCompletionClient {
       create(params: {
         model: string;
         messages: Array<{ role: 'user'; content: string }>;
+        max_tokens?: number;
       }): Promise<{
         choices: Array<{ message?: { content?: string | null } }>;
       }>;
@@ -48,6 +53,8 @@ export interface ChatCompletionClient {
 }
 
 export const DEFAULT_MOCK_MODEL = 'mock-model';
+export const DEFAULT_MAX_TOKENS = 1024;
+export const DEFAULT_TIMEOUT_MS = 30_000;
 
 /**
  * Resolves LLM configuration from environment variables with safe mock defaults.
@@ -136,12 +143,14 @@ export async function generateText(
     client = new OpenAI({
       apiKey: config.apiKey,
       baseURL: config.baseUrl,
+      timeout: overrides.timeoutMs ?? DEFAULT_TIMEOUT_MS,
     });
   }
 
   const response = await client.chat.completions.create({
     model: config.model,
     messages: [{ role: 'user', content: trimmed }],
+    max_tokens: overrides.maxTokens ?? DEFAULT_MAX_TOKENS,
   });
 
   const content = response.choices[0]?.message?.content?.trim();

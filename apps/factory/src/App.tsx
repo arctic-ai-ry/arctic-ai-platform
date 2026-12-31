@@ -294,7 +294,7 @@ export function App() {
                 onClick={() => setLocale('en')}
                 className={`cursor-pointer px-2.5 py-1 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${
                   locale === 'en'
-                    ? 'bg-primary text-primary-fg'
+                    ? 'bg-primary text-primary-contrast'
                     : 'bg-transparent text-text-muted hover:text-text'
                 }`}
               >
@@ -306,7 +306,7 @@ export function App() {
                 onClick={() => setLocale('fi')}
                 className={`cursor-pointer border-l border-border px-2.5 py-1 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${
                   locale === 'fi'
-                    ? 'bg-primary text-primary-fg'
+                    ? 'bg-primary text-primary-contrast'
                     : 'bg-transparent text-text-muted hover:text-text'
                 }`}
               >

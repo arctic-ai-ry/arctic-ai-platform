@@ -80,5 +80,39 @@ describe('handleGenerateRequest', () => {
       model: 'test-model',
       mode: 'live',
     });
+    expect(mockClient.chat.completions.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        model: 'test-model',
+        max_tokens: 1024,
+      }),
+    );
+  });
+
+  it('rejects non-JSON Content-Type (415) and non-local Origin or Host headers (403)', async () => {
+    const wrongType = await handleGenerateRequest({
+      method: 'POST',
+      path: '/api/generate',
+      contentType: 'text/plain',
+      body: JSON.stringify({ prompt: 'Cross-site no-cors attempt' }),
+    });
+    expect(wrongType.status).toBe(415);
+
+    const evilOrigin = await handleGenerateRequest({
+      method: 'POST',
+      path: '/api/generate',
+      contentType: 'application/json',
+      origin: 'https://evil.example',
+      body: JSON.stringify({ prompt: 'Cross-site origin attempt' }),
+    });
+    expect(evilOrigin.status).toBe(403);
+
+    const evilHost = await handleGenerateRequest({
+      method: 'POST',
+      path: '/api/generate',
+      contentType: 'application/json',
+      host: 'evil.example',
+      body: JSON.stringify({ prompt: 'DNS rebinding attempt' }),
+    });
+    expect(evilHost.status).toBe(403);
   });
 });

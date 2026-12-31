@@ -1,4 +1,4 @@
-import { cpSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { isValidAppSlug, resolveSafeAppDir } from './security.ts';
 
@@ -39,7 +39,22 @@ export interface ScaffoldedApp {
   owner: string;
 }
 
-const IGNORED_TEMPLATE_ENTRIES = new Set(['node_modules', 'dist', '.git', 'storybook-static']);
+const IGNORED_TEMPLATE_ENTRIES = new Set([
+  'node_modules',
+  'dist',
+  '.git',
+  'storybook-static',
+  'coverage',
+  '.vite',
+]);
+
+function shouldCopyTemplateEntry(src: string): boolean {
+  const name = basename(src);
+  if (IGNORED_TEMPLATE_ENTRIES.has(name)) return false;
+  if (name.endsWith('.tsbuildinfo')) return false;
+  if (name === '.env' || (name.startsWith('.env.') && name !== '.env.example')) return false;
+  return true;
+}
 
 function addSixMonthsIso(todayIso: string): string {
   const date = new Date(`${todayIso}T00:00:00Z`);
@@ -201,30 +216,35 @@ export async function scaffoldApp(
     throw new Error(`App directory "${data.slug}" already exists.`);
   }
 
-  cpSync(templateDir, targetDir, {
-    recursive: true,
-    filter: (src) => !IGNORED_TEMPLATE_ENTRIES.has(basename(src)),
-  });
+  try {
+    cpSync(templateDir, targetDir, {
+      recursive: true,
+      filter: shouldCopyTemplateEntry,
+    });
 
-  const pkgPath = join(targetDir, 'package.json');
-  if (existsSync(pkgPath)) {
-    const pkg = JSON.parse(readFileSync(pkgPath, 'utf8')) as Record<string, unknown>;
-    pkg.name = data.slug;
-    pkg.description = data.goal;
-    writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`, 'utf8');
+    const pkgPath = join(targetDir, 'package.json');
+    if (existsSync(pkgPath)) {
+      const pkg = JSON.parse(readFileSync(pkgPath, 'utf8')) as Record<string, unknown>;
+      pkg.name = data.slug;
+      pkg.description = data.goal;
+      writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`, 'utf8');
+    }
+
+    const indexHtmlPath = join(targetDir, 'index.html');
+    if (existsSync(indexHtmlPath)) {
+      const html = readFileSync(indexHtmlPath, 'utf8').replace(
+        /<title>[^<]*<\/title>/,
+        `<title>${data.title}</title>`,
+      );
+      writeFileSync(indexHtmlPath, html, 'utf8');
+    }
+
+    writeFileSync(join(targetDir, 'SPEC.md'), renderSpecMarkdown(data), 'utf8');
+    writeFileSync(join(targetDir, 'project.yaml'), renderProjectYaml(data), 'utf8');
+  } catch (err) {
+    rmSync(targetDir, { recursive: true, force: true });
+    throw err;
   }
-
-  const indexHtmlPath = join(targetDir, 'index.html');
-  if (existsSync(indexHtmlPath)) {
-    const html = readFileSync(indexHtmlPath, 'utf8').replace(
-      /<title>[^<]*<\/title>/,
-      `<title>${data.title}</title>`,
-    );
-    writeFileSync(indexHtmlPath, html, 'utf8');
-  }
-
-  writeFileSync(join(targetDir, 'SPEC.md'), renderSpecMarkdown(data), 'utf8');
-  writeFileSync(join(targetDir, 'project.yaml'), renderProjectYaml(data), 'utf8');
 
   return {
     id: data.slug,
