@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const IGNORED_DIRS = new Set([
   '.git',
+  '.platform-gates',
   'node_modules',
   'dist',
   'build',
@@ -12,10 +13,17 @@ const IGNORED_DIRS = new Set([
 ]);
 const TEST_FILE_PATTERN = /\.(test|spec)\.(ts|tsx|js|jsx|mjs|cjs)$/;
 const GUARD_PATTERNS = [
-  { rule: 'no-skip', regex: /\b(?:it|test|describe)\.skip\s*\(/ },
-  { rule: 'no-only', regex: /\b(?:it|test|describe)\.only\s*\(/ },
+  {
+    rule: 'no-skip',
+    regex: /\b(?:it|test|describe)(?:\.[a-zA-Z_$][\w$]*)*\.(?:skip|todo|skipIf|runIf)\b/,
+  },
+  {
+    rule: 'no-only',
+    regex: /\b(?:it|test|describe)(?:\.[a-zA-Z_$][\w$]*)*\.only\b/,
+  },
   { rule: 'no-skip', regex: /\b(?:xit|xtest|xdescribe)\s*\(/ },
   { rule: 'no-only', regex: /\b(?:fit|fdescribe)\s*\(/ },
+  { rule: 'no-skip', regex: /\bctx\.skip\s*\(/ },
 ];
 
 /**
