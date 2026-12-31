@@ -68,6 +68,7 @@ export const en = {
   persistenceGoogleCalendar: 'Google Calendar (two-calendar workflow)',
   persistenceSqlitePostgres: 'SQLite / D1 / EU Postgres',
   persistenceCustom: 'Custom…',
+  errorTitle: 'Error',
 } as const;
 
 export type MessageKey = keyof typeof en;

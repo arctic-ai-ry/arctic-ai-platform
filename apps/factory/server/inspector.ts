@@ -1,5 +1,5 @@
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { scanContent } from '../../../scripts/check-test-guards.mjs';
 import { isValidAppSlug, resolveSafeAppDir } from './security.ts';
 
@@ -57,9 +57,13 @@ export interface AppStageSnapshot {
   };
 }
 
-const PLACEHOLDER_PATTERN = /<Project Name>|@github-handle|YYYY-MM-DD/;
+const PLACEHOLDER_PATTERN = /<Project Name>|@(?:your-)?github-handle|YYYY-MM-DD/;
 const REQUIRED_BUILD_SCRIPTS = ['typecheck', 'lint', 'format:check', 'test', 'build'];
 const IGNORED_DIRS = new Set(['arctic-ai-platform', 'node_modules']);
+const PLATFORM_ROOT_REAL = (() => {
+  const candidate = resolve(import.meta.dirname, '..', '..', '..');
+  return existsSync(candidate) ? realpathSync(candidate) : candidate;
+})();
 
 function readTextIfExists(filePath: string): string | null {
   if (!existsSync(filePath)) return null;
@@ -87,7 +91,16 @@ function parseYamlField(yaml: string | null, key: string): string | null {
   if (!yaml) return null;
   const match = yaml.match(new RegExp(`^${key}:\\s*(.+)$`, 'm'));
   if (!match?.[1]) return null;
-  return match[1].trim().replace(/^['"]|['"]$/g, '');
+  const raw = match[1].trim();
+  const singleQuoted = raw.match(/^'((?:''|[^'])*)'/);
+  if (singleQuoted?.[1] !== undefined) {
+    return singleQuoted[1].replaceAll("''", "'");
+  }
+  const doubleQuoted = raw.match(/^"((?:\\.|[^"\\])*)"/);
+  if (doubleQuoted?.[1] !== undefined) {
+    return doubleQuoted[1].replace(/\\(.)/g, '$1');
+  }
+  return raw.replace(/\s+#.*$/, '').trim();
 }
 
 function collectTestFiles(dir: string): string[] {
@@ -123,6 +136,11 @@ export async function listApps(appsRoot: string): Promise<AppSummary[]> {
     if (!isValidAppSlug(entry.name)) continue;
 
     const appDir = join(appsRoot, entry.name);
+    try {
+      if (realpathSync(appDir) === PLATFORM_ROOT_REAL) continue;
+    } catch {
+      continue;
+    }
     const pkg = readJsonIfExists(join(appDir, 'package.json'));
     if (!pkg) continue;
 
@@ -205,7 +223,13 @@ export async function inspectApp(appsRoot: string, appId: string): Promise<AppSt
   const buildReady = hasAllBuildScripts && hasNodeModules;
   const reviewCiReady = hasCiWorkflow && hasGit;
   const publishReady =
-    hasEnvExample && reviewDate !== null && specReady && protoReady && buildReady && reviewCiReady;
+    hasEnvExample &&
+    reviewDate !== null &&
+    specReady &&
+    protoReady &&
+    testsReady &&
+    buildReady &&
+    reviewCiReady;
 
   return {
     id: appId,

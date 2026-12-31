@@ -56,6 +56,17 @@ function shouldCopyTemplateEntry(src: string): boolean {
   return true;
 }
 
+const GITHUB_HANDLE_PATTERN = /^@?[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,38})$/;
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
 function addSixMonthsIso(todayIso: string): string {
   const date = new Date(`${todayIso}T00:00:00Z`);
   if (Number.isNaN(date.getTime())) return '2027-06-30';
@@ -94,14 +105,14 @@ export function validateScaffoldInput(input: unknown): ScaffoldValidationResult 
   if (!isValidAppSlug(slug)) {
     errors.push('App slug must be 2–49 lowercase letters, digits, or hyphens.');
   }
-  if (!title || title.length > 80) {
-    errors.push('App title is required (max 80 characters).');
+  if (!title || title.length > 80 || /[\r\n]/.test(title)) {
+    errors.push('App title is required (single line, max 80 characters).');
   }
   if (!goal || goal.length > 400) {
     errors.push('App goal is required (max 400 characters).');
   }
-  if (!owner || owner.length > 40) {
-    errors.push('Owner handle is required (e.g. @handle).');
+  if (!GITHUB_HANDLE_PATTERN.test(owner)) {
+    errors.push('Owner must be a valid GitHub handle (e.g. @handle).');
   }
   if (persistence === 'custom' && (!customPersistence || customPersistence.length > 200)) {
     errors.push('Describe your custom persistence choice (max 200 characters).');
@@ -186,13 +197,13 @@ ${input.goal}
  */
 export function renderProjectYaml(input: NormalizedScaffoldInput): string {
   const reviewDate = addSixMonthsIso(input.todayIso);
-  const safeDesc = input.goal.replace(/\r?\n/g, ' ').replace(/'/g, "''");
+  const singleLineGoal = input.goal.replace(/\r?\n/g, ' ');
   return `name: ${input.slug}
-owner: '${input.owner}'
+owner: ${JSON.stringify(input.owner)}
 tier: ${input.tier}
 status: active
 review_date: ${reviewDate}
-description: '${safeDesc}'
+description: ${JSON.stringify(singleLineGoal)}
 `;
 }
 
@@ -232,9 +243,10 @@ export async function scaffoldApp(
 
     const indexHtmlPath = join(targetDir, 'index.html');
     if (existsSync(indexHtmlPath)) {
+      const safeTitle = escapeHtml(data.title);
       const html = readFileSync(indexHtmlPath, 'utf8').replace(
         /<title>[^<]*<\/title>/,
-        `<title>${data.title}</title>`,
+        () => `<title>${safeTitle}</title>`,
       );
       writeFileSync(indexHtmlPath, html, 'utf8');
     }

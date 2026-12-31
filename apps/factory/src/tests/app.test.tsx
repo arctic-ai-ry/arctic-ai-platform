@@ -113,6 +113,7 @@ describe('Factory Control Panel UI', () => {
   it('submits the New App Wizard to POST /api/apps and returns to the dashboard showing it', async () => {
     const fetchSpy = mockFetchRoutes();
     render(<App />);
+    await screen.findByTestId('stage-grid');
 
     fireEvent.click(screen.getByRole('button', { name: /\+ New app/i }));
     fireEvent.change(screen.getByLabelText(/App slug/i), { target: { value: 'new-pilot' } });

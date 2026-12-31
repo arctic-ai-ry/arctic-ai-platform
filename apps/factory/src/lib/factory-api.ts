@@ -74,6 +74,15 @@ export async function triggerAppAction(
 }
 
 /**
+ * Polls the current status and logs of a run via `GET /api/runs/:id`.
+ */
+export async function fetchRunStatus(runId: string): Promise<ActionRunRecord> {
+  const res = await fetch(`/api/runs/${encodeURIComponent(runId)}`);
+  const data = await parseJsonOrThrow<{ run: ActionRunRecord }>(res);
+  return data.run;
+}
+
+/**
  * Builds a concise, stage-aware handoff prompt for a BYOK coding agent.
  */
 export function buildAgentHandoffPrompt(snapshot: AppStageSnapshot): string {

@@ -1,3 +1,4 @@
+import { existsSync, realpathSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
 
 const APP_SLUG_PATTERN = /^[a-z0-9][a-z0-9-]{1,48}$/;
@@ -36,6 +37,14 @@ export function resolveSafeAppDir(appsRoot: string, slug: string): string {
   const targetAbs = resolve(rootAbs, slug);
   if (!targetAbs.startsWith(`${rootAbs}${sep}`)) {
     throw new Error(`Path "${slug}" escapes the configured workspace root.`);
+  }
+
+  if (existsSync(rootAbs) && existsSync(targetAbs)) {
+    const realRoot = realpathSync(rootAbs);
+    const realTarget = realpathSync(targetAbs);
+    if (!realTarget.startsWith(`${realRoot}${sep}`)) {
+      throw new Error(`Symlink "${slug}" escapes the configured workspace root.`);
+    }
   }
 
   return targetAbs;
