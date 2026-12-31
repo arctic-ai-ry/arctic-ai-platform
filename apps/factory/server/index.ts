@@ -35,8 +35,9 @@ function readBody(req: IncomingMessage): Promise<string> {
 }
 
 const port = Number(process.env.FACTORY_API_PORT || DEFAULT_PORT);
+// apps/factory/server -> 4 levels up reaches the sibling folder of arctic-ai-platform (e.g. ../event-calendar)
 const appsRoot = resolve(
-  process.env.FACTORY_APPS_DIR || resolve(import.meta.dirname, '..', '..', '..'),
+  process.env.FACTORY_APPS_DIR || resolve(import.meta.dirname, '..', '..', '..', '..'),
 );
 const handleRequest = createFactoryHandler({ appsRoot });
 
