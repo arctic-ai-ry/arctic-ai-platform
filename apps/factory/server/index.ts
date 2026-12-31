@@ -76,7 +76,9 @@ const server = createServer(async (req, res) => {
         'Content-Type': 'text/event-stream',
         'Cache-Control': 'no-cache',
         Connection: 'keep-alive',
+        'X-Accel-Buffering': 'no',
       });
+      res.flushHeaders();
 
       if (existing.logs) {
         res.write(`data: ${JSON.stringify({ type: 'log', chunk: existing.logs })}\n\n`);
@@ -94,14 +96,23 @@ const server = createServer(async (req, res) => {
         return;
       }
 
+      const heartbeat = setInterval(() => {
+        res.write(': heartbeat\n\n');
+      }, 15_000);
+
+      const cleanup = () => {
+        clearInterval(heartbeat);
+        unsubscribe();
+      };
+
       const unsubscribe = handleRequest.runner.subscribe(runId, (event) => {
         res.write(`data: ${JSON.stringify(event)}\n\n`);
         if (event.type === 'done') {
-          unsubscribe();
+          cleanup();
           res.end();
         }
       });
-      req.on('close', unsubscribe);
+      req.on('close', cleanup);
       return;
     }
 

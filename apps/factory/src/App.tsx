@@ -210,17 +210,23 @@ export function App() {
         };
         stream.onerror = () => {
           stream.close();
-          void fetchRunStatus(run.id)
-            .then((latest) => {
-              updateAppRun({
-                status: latest.status === 'running' ? 'failed' : latest.status,
-                logs: latest.logs,
-              });
-              void loadStatus(targetAppId);
-            })
-            .catch(() => {
+          const pollUntilDone = async (attemptsLeft: number): Promise<void> => {
+            try {
+              const latest = await fetchRunStatus(run.id);
+              updateAppRun({ status: latest.status, logs: latest.logs });
+              if (latest.status === 'running' && attemptsLeft > 0) {
+                setTimeout(() => void pollUntilDone(attemptsLeft - 1), 1000);
+              } else {
+                if (latest.status === 'running') {
+                  updateAppRun({ status: 'failed' });
+                }
+                void loadStatus(targetAppId);
+              }
+            } catch {
               updateAppRun({ status: 'failed' });
-            });
+            }
+          };
+          void pollUntilDone(60);
         };
       } else {
         updateAppRun({ status: run.status, logs: run.logs });
