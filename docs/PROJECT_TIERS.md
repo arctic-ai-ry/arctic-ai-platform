@@ -1,6 +1,6 @@
 # Project Tiers & Lifecycle (`project.yaml`)
 
-Volunteer momentum dies when every weekend prototype faces enterprise review gates. At the same time, public demos and live deployments need clear ownership and cost caps. Arctic AI Association uses **two lightweight tiers**.
+Project momentum dies when every course prototype or hackathon build faces enterprise review gates. At the same time, public demos and live deployments need clear ownership and cost caps. Arctic AI Association uses **two lightweight tiers**.
 
 ## Tier Comparison
 
@@ -50,4 +50,4 @@ To prevent stale repos from generating endless Dependabot and security alert noi
 1. Check `review_date` twice a year (e.g., June and December).
 2. If a `sandbox` project has no active owner or commits for 6 months, set `status: archived` and archive the repository on GitHub (read-only).
 3. Before archiving a `published` project, revoke its project-specific API keys and disable hosted deployments.
-4. Archived repos remain visible as historical references and can be unarchived at any time if a new volunteer picks them up.
+4. Archived repos remain visible as historical references and can be unarchived at any time if a new maintainer picks them up.

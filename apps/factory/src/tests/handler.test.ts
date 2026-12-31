@@ -77,7 +77,7 @@ describe('createFactoryHandler (Phase 1 API)', () => {
           slug: 'api-created-app',
           title: 'API Created App',
           goal: 'Created via local factory API.',
-          owner: '@volunteer',
+          owner: '@contributor',
         }),
       });
       expect(createRes.status).toBe(201);
@@ -91,7 +91,7 @@ describe('createFactoryHandler (Phase 1 API)', () => {
           slug: 'api-created-app',
           title: 'Duplicate',
           goal: 'Should fail.',
-          owner: '@volunteer',
+          owner: '@contributor',
         }),
       });
       expect(dupRes.status).toBe(409);

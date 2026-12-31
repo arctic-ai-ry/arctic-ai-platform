@@ -1,6 +1,6 @@
 # Git & Pull Request Workflow Guide
 
-A concise cheat sheet for **Arctic AI Association (`arctic-ai-ry`)** volunteers. Keep `main` always deployable and green — work on short-lived branches and merge via Pull Requests.
+A concise cheat sheet for **Arctic AI Association (`arctic-ai-ry`)** members, students, and contributors. Keep `main` always deployable and green — work on short-lived branches and merge via Pull Requests.
 
 ## 1. One-Time Git Setup
 

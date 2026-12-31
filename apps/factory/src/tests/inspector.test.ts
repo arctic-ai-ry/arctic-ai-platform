@@ -36,11 +36,11 @@ describe('factory app inspector', () => {
     );
     writeFileSync(
       join(goodApp, 'SPEC.md'),
-      '# SPEC: Demo Pilot\n\n- **Owner:** `@volunteer`\n- **Tier:** `sandbox`\n',
+      '# SPEC: Demo Pilot\n\n- **Owner:** `@contributor`\n- **Tier:** `sandbox`\n',
     );
     writeFileSync(
       join(goodApp, 'project.yaml'),
-      "name: demo-pilot\nowner: '@volunteer'\ntier: sandbox\nstatus: active\nreview_date: 2027-06-30\n",
+      "name: demo-pilot\nowner: '@contributor'\ntier: sandbox\nstatus: active\nreview_date: 2027-06-30\n",
     );
     writeFileSync(join(goodApp, 'src', 'App.tsx'), 'export function App() { return <main />; }\n');
     writeFileSync(
@@ -86,7 +86,7 @@ describe('factory app inspector', () => {
     expect(apps[0]).toMatchObject({
       id: 'demo-pilot',
       tier: 'sandbox',
-      owner: '@volunteer',
+      owner: '@contributor',
       hasSpec: true,
     });
   });

@@ -1,6 +1,6 @@
 # Local Software Factory Control Panel (`apps/factory`)
 
-A **local-only** (`127.0.0.1`) graphical control panel for **Arctic AI Association (`Arctic AI ry`)** volunteers to scaffold new apps, inspect 7-stage Software Factory readiness, run allowlisted quality checks with live streamed logs, and copy stage-aware prompts for a BYOK coding agent.
+A **local-only** (`127.0.0.1`) graphical control panel for **Arctic AI Association (`Arctic AI ry`)** members, students, and contributors to scaffold new apps, inspect 7-stage Software Factory readiness, run allowlisted quality checks with live streamed logs, and copy stage-aware prompts for a BYOK coding agent.
 
 ## Quickstart
 

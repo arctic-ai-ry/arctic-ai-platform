@@ -13,7 +13,7 @@ What problem are we solving, for whom, and what does success look like in 1–3 
 
 ## 2. Non-Goals
 
-Explicitly list what this project will **not** build in this iteration to keep volunteer scope small.
+Explicitly list what this project will **not** build in this iteration to keep scope small and focused.
 
 ## 3. Data & Security Boundaries
 

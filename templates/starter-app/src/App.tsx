@@ -8,7 +8,7 @@ import type { LlmResult } from './lib/llm';
  * `@arctic-ai-ry/ui`, deterministic mock mode, and the server-side `/api/generate` proxy.
  */
 export function App() {
-  const [prompt, setPrompt] = useState('Summarize how a volunteer AI pilot starts with SPEC.md.');
+  const [prompt, setPrompt] = useState('Summarize how a new AI pilot starts with SPEC.md.');
   const [result, setResult] = useState<LlmResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
