@@ -28,7 +28,7 @@ export const fi = {
   ready: 'valmis',
   needsWork: 'kesken',
   actionsHeading: 'Sallitut tarkistukset',
-  actionsSubtitle: 'Ajaa sallitut npm-skriptit paikallisesti maksuttomassa mock-tilassa.',
+  actionsSubtitle: 'Ajaa sallitut npm-skriptit paikallisesti mock-tilassa (ei vaadi API-avaimia).',
   runAll: 'Aja kaikki tarkistukset',
   running: 'Suoritetaan…',
   logsHeading: 'Reaaliaikainen loki',

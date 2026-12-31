@@ -23,7 +23,7 @@ export const en = {
   ready: 'ready',
   needsWork: 'needs work',
   actionsHeading: 'Allowlisted Check Runner',
-  actionsSubtitle: 'Runs fixed npm scripts locally in zero-cost mock mode (zero API keys).',
+  actionsSubtitle: 'Runs fixed npm scripts locally in mock mode (no API keys needed).',
   runAll: 'Run all checks',
   running: 'Running…',
   logsHeading: 'Live Log Output',
