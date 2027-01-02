@@ -175,5 +175,5 @@
   <!-- Footer -->
   <rect x="48" y="610" width="1104" height="1" fill="#CBD5E1" />
   <text x="48" y="635" class="body" font-size="12">Apps scaffold at <tspan font-weight="700" fill="#013047">Stage 1 (LLM)</tspan> by default — add RAG or agent loops only when SPEC.md requires them.</text>
-  <text x="1152" y="635" text-anchor="end" class="body" font-size="12">MIT · © 2026 Arctic AI ry</text>
+  <text x="1152" y="635" text-anchor="end" class="body" font-size="12">MIT · © 2026-2027 Arctic AI ry</text>
 </svg>
