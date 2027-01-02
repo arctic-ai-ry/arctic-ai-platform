@@ -71,14 +71,22 @@ flowchart LR
 Keep storage behind a small interface with an **in-memory store** as the default for local mock mode and `$0` PR CI:
 
 - **Google for Nonprofits (Workspace):** Free Drive, Docs, Sheets, and Calendar — **not** an automatic free GCP database grant. For event/moderation apps, a two-calendar Google Calendar workflow (public `approved` calendar + private `pending` review calendar via server-side service-account JWT and `fetch`, zero extra SDK) gives free storage and built-in moderation UI.
-- **Relational apps (`published`):** Use SQLite / Cloudflare D1 or managed Postgres with an **EU region** (e.g., Supabase, Neon) behind the same store interface.
+- **Relational apps (`published`):** Use SQLite / Cloudflare D1 or managed Postgres with an **EU region** (e.g., Azure Database for PostgreSQL Flexible Server in an EU region, Supabase, or Neon) behind the same store interface.
 
 ### Hosting Targets
 
-| Hosting Target                          | Best For                                        | Live `/api/*` & Server Secrets?   | Notes                                                                                                   |
-| --------------------------------------- | ----------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| **GitHub Pages**                        | Static synthetic previews, Storybook, docs      | No (static-only)                  | Build with `npx vite build --base=/<app-name>/` for project subpaths. Free plans require a public repo. |
-| **Cloudflare Pages + Workers / Vercel** | Live apps embedding on `arcai.fi` with `/api/*` | Yes (same-origin server env vars) | Keep `LLM_API_KEY` and service-account credentials strictly on the server (never `VITE_*`).             |
+| Hosting Target                              | Best For                                         | Live `/api/*` & Server Secrets?   | Notes                                                                                                                                                                                                            |
+| ------------------------------------------- | ------------------------------------------------ | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **GitHub Pages**                            | Static synthetic previews, Storybook, docs       | No (static-only)                  | Build with `npx vite build --base=/<app-name>/` for project subpaths. Free plans require a public repo.                                                                                                          |
+| **Azure (EU region, e.g. `swedencentral`)** | `published` pilots needing EU hosting & LLM APIs | Yes (server-side env / Key Vault) | Prefer scale-to-zero (**Static Web Apps** / **Container Apps**), place **Azure AI Foundry** behind the existing `LLM_BASE_URL` / `LLM_MODEL` / `LLM_API_KEY` wrapper, and enforce budget alerts and rate limits. |
+| **Cloudflare Pages + Workers / Vercel**     | Live apps embedding on `arcai.fi` with `/api/*`  | Yes (same-origin server env vars) | Keep `LLM_API_KEY` and service-account credentials strictly on the server (never `VITE_*`).                                                                                                                      |
+
+### Cloud Cost & Security Guardrails (FinOps)
+
+- Keep PR CI, unit tests, Storybook, and static previews in mock mode on free tiers (no cloud spend needed).
+- Prefer serverless / scale-to-zero compute and pay-per-token model APIs over always-on VMs or GPUs.
+- Store runtime secrets in server-side secret managers (e.g., Azure Key Vault or platform environment variables), never in git or `VITE_*` bundles.
+- Configure monthly budget alerts and per-model rate limits before exposing any live endpoint.
 
 ## 6. Current Platform Status (Ready for External Apps)
 
