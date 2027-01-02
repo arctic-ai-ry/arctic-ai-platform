@@ -72,4 +72,4 @@ When creating a new project from this template:
 
 ## License
 
-[MIT](./LICENSE) — © 2026 Arctic AI ry.
+[MIT](./LICENSE) — © 2026-2027 Arctic AI ry.
